@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>3D地球儀</title>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="3D地球儀">
+<meta property="og:description" content="地球儀を回して、拡大すると都市のビル群まで3Dで見られます。">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<style>
+  :root { --panel: rgba(16, 24, 40, .82); --line: #06c755; --text: #f2f5fa; --sub: #a9b4c6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #02040b; color: var(--text);
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; overflow: hidden; }
+  /* 宇宙の星空（地球儀の外側に見える） */
+  body { background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff, transparent 60%), radial-gradient(1px 1px at 27% 72%, #cfe0ff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 41% 33%, #fff, transparent 60%), radial-gradient(1px 1px at 58% 86%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 66% 12%, #ffe9c9, transparent 60%), radial-gradient(1.5px 1.5px at 79% 57%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 88% 27%, #cfe0ff, transparent 60%), radial-gradient(1px 1px at 7% 55%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 35% 92%, #fff, transparent 60%), radial-gradient(1px 1px at 93% 81%, #fff, transparent 60%),
+    radial-gradient(1px 1px at 50% 6%, #fff, transparent 60%), radial-gradient(1px 1px at 19% 40%, #ffe9c9, transparent 60%);
+    background-size: 340px 340px, 290px 290px, 410px 410px, 260px 260px, 380px 380px, 310px 310px,
+      440px 440px, 230px 230px, 360px 360px, 270px 270px, 420px 420px, 300px 300px; }
+  #map { position: absolute; inset: 0; }
+  .bar { position: absolute; left: 0; right: 0; z-index: 5; display: flex; gap: 8px;
+    padding: 10px 12px; pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  #top { top: 0; padding-top: max(10px, env(safe-area-inset-top)); align-items: center; }
+  #bottom { bottom: 0; padding-bottom: max(26px, env(safe-area-inset-bottom)); overflow-x: auto;
+    scrollbar-width: none; }
+  #bottom::-webkit-scrollbar { display: none; }
+  form { flex: 1; display: flex; min-width: 0; background: var(--panel); border-radius: 22px;
+    backdrop-filter: blur(8px); }
+  input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text);
+    font-size: 16px; padding: 11px 14px; outline: none; }
+  input::placeholder { color: var(--sub); }
+  button { border: 0; border-radius: 22px; background: var(--panel); color: var(--text);
+    font-size: 14px; padding: 11px 14px; white-space: nowrap; cursor: pointer;
+    backdrop-filter: blur(8px); font-family: inherit; }
+  button:active { transform: scale(.96); }
+  form button { background: transparent; backdrop-filter: none; }
+  #line { background: var(--line); color: #fff; font-weight: 700; }
+  #toast { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); z-index: 6;
+    background: var(--panel); padding: 9px 16px; border-radius: 18px; font-size: 13px;
+    opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 90vw; text-align: center; }
+  #toast.on { opacity: 1; }
+  .maplibregl-ctrl-bottom-right { bottom: 78px; }
+  .maplibregl-ctrl-top-right { top: 62px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="top" class="bar">
+  <form id="search">
+    <input id="q" type="search" placeholder="都市・地名を検索（例：福岡、Paris）" autocomplete="off">
+    <button type="submit">検索</button>
+  </form>
+  <button id="line" type="button">LINEで送る</button>
+</div>
+
+<div id="bottom" class="bar">
+  <button id="sat" type="button">🛰 衛星写真</button>
+  <button data-globe>🌏 地球全体</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+window.addEventListener('error', e => { window.__err = (e.error && e.error.stack) || e.message; });
+const CITIES = [
+  ['東京', 139.7671, 35.6812, 15.6, -20],
+  ['新宿', 139.6917, 35.6895, 15.8, 30],
+  ['大阪', 135.4959, 34.7025, 15.6, 10],
+  ['福岡', 130.4017, 33.5902, 15.6, 20],
+  ['北九州', 130.8826, 33.8869, 15.6, 0],
+  ['ニューヨーク', -74.0060, 40.7128, 15.4, 30],
+  ['パリ', 2.2945, 48.8584, 15.6, -30],
+  ['ロンドン', -0.0877, 51.5133, 15.6, 20],
+  ['ドバイ', 55.2744, 25.1972, 15.2, 40],
+  ['上海', 121.5055, 31.2354, 15.4, -40],
+  ['シンガポール', 103.8545, 1.2830, 15.6, 20],
+  ['シドニー', 151.2093, -33.8650, 15.6, 0]
+];
+// 地球儀の球全体が画面に収まるズーム（画面の短い辺の約85%が直径になる）
+function globeZoom(lat) {
+  const size = Math.min(window.innerWidth, window.innerHeight) * 0.68;
+  // 0.6 は遠近法で球が小さく見える分の補正（実測）
+  return Math.log2(size * Math.PI * Math.cos(lat * Math.PI / 180) / (512 * 0.6));
+}
+const GLOBE_LEVEL = 4.5;   // これより縮小したら地球儀として正面から見せる
+const GLOBE_VIEW = { center: [137, 36], zoom: globeZoom(36), pitch: 0, bearing: 0 };
+
+const map = new maplibregl.Map({
+  container: 'map',
+  style: 'https://tiles.openfreemap.org/styles/liberty',
+  ...GLOBE_VIEW,
+  maxPitch: 80,
+  hash: true,              // 表示中の場所がURLに入る（共有リンクで同じ場所が開く）
+  attributionControl: { compact: true }
+});
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'top-right');
+
+map.on('style.load', () => {
+  map.setProjection({ type: 'globe' });
+  try {
+    map.setSky({
+      'sky-color': '#7fb4f0', 'horizon-color': '#dceaf7', 'fog-color': '#dceaf7',
+      'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.4,
+      'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0]
+    });
+  } catch (e) { /* 空の表現に未対応でも地図は動く */ }
+
+  // 縮小時は衛星写真（NASA Blue Marble）で本物の地球儀のように見せ、拡大すると地図に切り替わる
+  // 写真は「ビル（立体）と地名」の下、「道路や土地の塗り」の上に入れる
+  const firstSymbol = map.getStyle().layers.find(l => l.type === 'symbol' || l.type === 'fill-extrusion');
+  // 都市部まで拡大できる衛星・航空写真（ボタンで切り替え）
+  map.addSource('sat', {
+    type: 'raster', tileSize: 256, maxzoom: 19,
+    tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+    attribution: 'Esri, Maxar, Earthstar Geographics'
+  });
+  map.addLayer({
+    id: 'sat', type: 'raster', source: 'sat', minzoom: 4,
+    layout: { visibility: satOn ? 'visible' : 'none' }
+  }, firstSymbol && firstSymbol.id);
+  map.addSource('bluemarble', {
+    type: 'raster', tileSize: 256, maxzoom: 8,
+    tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'],
+    attribution: 'NASA Blue Marble'
+  });
+  map.addLayer({
+    id: 'bluemarble', type: 'raster', source: 'bluemarble', maxzoom: 7,
+    paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 1, 6.5, 0], 'raster-fade-duration': 0 }
+  }, firstSymbol && firstSymbol.id);
+
+  // 地名を日本語優先にする
+  for (const layer of map.getStyle().layers) {
+    if (layer.type !== 'symbol' || !layer.layout || !layer.layout['text-field']) continue;
+    if (!JSON.stringify(layer.layout['text-field']).includes('name')) continue;
+    map.setLayoutProperty(layer.id, 'text-field',
+      ['coalesce', ['get', 'name:ja'], ['get', 'name:nonlatin'], ['get', 'name']]);
+  }
+
+  // ビルを少し手前（ズーム13）から立体表示し、高さで色を変える
+  for (const layer of map.getStyle().layers) {
+    if (layer.type !== 'fill-extrusion') continue;
+    map.setLayerZoomRange(layer.id, 13, 24);
+    map.setPaintProperty(layer.id, 'fill-extrusion-color',
+      ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 5],
+        0, '#d9d4c7', 30, '#c9cdd6', 100, '#a9b8cf', 250, '#8aa3c8']);
+  }
+  applySat();
+});
+
+// ---- 衛星写真の切り替え（選んだ状態はURLの ?m=s に入り、共有リンクにも引き継がれる） ----
+let satOn = new URLSearchParams(location.search).get('m') === 's';
+const satBtn = document.getElementById('sat');
+function applySat() {
+  if (map.getLayer('sat')) map.setLayoutProperty('sat', 'visibility', satOn ? 'visible' : 'none');
+  // 写真の上ではビルを少し透かして、屋上の写真が見えるようにする
+  for (const layer of map.getStyle().layers) {
+    if (layer.type === 'fill-extrusion') map.setPaintProperty(layer.id, 'fill-extrusion-opacity', satOn ? 0.6 : 0.92);
+  }
+  satBtn.textContent = satOn ? '🗺 地図に戻す' : '🛰 衛星写真';
+}
+satBtn.onclick = () => {
+  satOn = !satOn;
+  applySat();
+  const u = new URL(location.href);
+  if (satOn) u.searchParams.set('m', 's'); else u.searchParams.delete('m');
+  history.replaceState(history.state, '', u);
+};
+
+// ---- 都市ボタン ----
+const bottom = document.getElementById('bottom');
+for (const [name, lng, lat, zoom, bearing] of CITIES) {
+  const b = document.createElement('button');
+  b.textContent = name;
+  b.onclick = () => flyCity(lng, lat, zoom, bearing);
+  bottom.appendChild(b);
+}
+bottom.querySelector('[data-globe]').onclick = () => {
+  map.flyTo({ ...GLOBE_VIEW, zoom: globeZoom(36), duration: 4000 });
+  spinning = true;
+};
+function flyCity(lng, lat, zoom, bearing) {
+  spinning = false;
+  map.flyTo({ center: [lng, lat], zoom, pitch: 62, bearing: bearing || 0, duration: 6000, essential: true });
+}
+
+// ---- 自動回転（触ったら止まる） ----
+let spinning = !location.hash;
+function spin() {
+  if (map.isMoving()) return;
+  // 縮小したら傾きを戻して、球全体が見える地球儀の向きにする
+  if (map.getZoom() < GLOBE_LEVEL && (map.getPitch() > 1 || Math.abs(map.getBearing()) > 1)) {
+    map.easeTo({ pitch: 0, bearing: 0, duration: 900 });
+    return;
+  }
+  if (!spinning || map.getZoom() > 4) return;
+  const c = map.getCenter();
+  map.easeTo({ center: [c.lng + 6, c.lat], duration: 1000, easing: t => t });
+}
+map.on('moveend', spin);
+map.on('load', spin);
+for (const ev of ['mousedown', 'touchstart', 'wheel']) {
+  map.getCanvas().addEventListener(ev, () => { spinning = false; }, { passive: true });
+}
+
+// ---- 検索（OpenStreetMap Nominatim） ----
+document.getElementById('search').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = document.getElementById('q').value.trim();
+  if (!q) return;
+  document.getElementById('q').blur();
+  try {
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ja&q='
+      + encodeURIComponent(q));
+    const j = await r.json();
+    if (!j.length) return toast('「' + q + '」は見つかりませんでした');
+    flyCity(+j[0].lon, +j[0].lat, 15.4, 0);
+  } catch (err) {
+    toast('検索できませんでした（通信エラー）');
+  }
+});
+
+// ---- LINE共有 ----
+document.getElementById('line').onclick = () => {
+  if (location.protocol === 'file:') {
+    return toast('このファイルはまだPCの中にあります。インターネットに公開すると共有できます');
+  }
+  const text = '3D地球儀：いま見ている場所はこちら\n' + location.href;
+  window.open('https://line.me/R/share?text=' + encodeURIComponent(text), '_blank');
+};
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 4000);
+}
+</script>
+</body>
+</html>
