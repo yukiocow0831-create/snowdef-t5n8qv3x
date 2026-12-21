@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>年賀状作成アプリ 2027（令和九年・未年）</title>
+<style>
+:root{
+  --bg:#FAF6F0; --card:#FFFFFF; --shu:#C83E2B; --shu-d:#A3301F; --kin:#C99A3B; --kin-l:#E8C877;
+  --ai:#1F3A5F; --line:#06C755; --ink:#2B2622; --sub:#6E655C; --bd:#E8DCCB; --soft:#FBF3E6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Noto Sans CJK JP","Meiryo",sans-serif;font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.mincho{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","BIZ UDPMincho",serif}
+
+/* header */
+.hd{background:linear-gradient(135deg,#B8341F 0%,#C83E2B 45%,#D9563A 100%);color:#fff;padding:14px 18px 0;position:relative;overflow:hidden}
+.hd:before{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 92% 20%,rgba(232,200,119,.55) 0 34px,transparent 35px),
+  radial-gradient(circle at 6% 110%,rgba(255,255,255,.10) 0 90px,transparent 91px);pointer-events:none}
+.hd-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;position:relative}
+.hd-seal{width:52px;height:52px;border-radius:10px;background:#fff;color:var(--shu);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18);flex:none}
+.hd h1{margin:0;font-size:26px;letter-spacing:.08em;line-height:1.2}
+.hd .yr{font-size:14px;opacity:.95;letter-spacing:.06em}
+.tabs{max-width:1280px;margin:12px auto 0;display:flex;gap:6px;position:relative}
+.tab{flex:1;border:0;background:rgba(255,255,255,.18);color:#fff;padding:12px 8px;border-radius:14px 14px 0 0;font-size:17px;font-weight:700;cursor:pointer;min-height:52px;letter-spacing:.04em}
+.tab .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.28);align-items:center;justify-content:center;font-size:14px;margin-right:6px;vertical-align:1px}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--shu)}
+.tab[aria-selected="true"] .n{background:var(--shu);color:#fff}
+
+main{max-width:1280px;margin:0 auto;padding:16px}
+.panel{display:none}
+.panel.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px 16px 14px;box-shadow:0 4px 16px rgba(80,50,20,.06);margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:19px;color:var(--ai);display:flex;align-items:center;gap:8px;letter-spacing:.04em}
+.card h2 .ic{display:inline-flex;width:32px;height:32px;border-radius:10px;background:var(--soft);align-items:center;justify-content:center;font-size:18px}
+.card h3{margin:12px 0 6px;font-size:15px;color:var(--sub)}
+.sticky{position:sticky;top:10px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--bd);background:#fff;border-radius:12px;padding:10px 16px;min-height:48px;font-size:16px;font-weight:700;cursor:pointer;transition:transform .05s,box-shadow .15s;text-decoration:none;color:var(--ink)}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--shu);border-color:var(--shu);color:#fff;box-shadow:0 3px 10px rgba(200,62,43,.25)}
+.btn.ai{background:var(--ai);border-color:var(--ai);color:#fff}
+.btn.kin{background:linear-gradient(135deg,#D8AE55,#C99A3B);border-color:#C99A3B;color:#fff}
+.btn.line{background:var(--line);border-color:var(--line);color:#fff;font-size:20px;min-height:60px;box-shadow:0 4px 14px rgba(6,199,85,.3)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn.danger{color:#B3261E;border-color:#F0C9C4}
+.btn.block{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--bd);background:#fff;border-radius:999px;padding:8px 14px;min-height:42px;font-size:15px;cursor:pointer;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--shu);border-color:var(--shu);color:#fff}
+.chip.sw{border-radius:12px}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 16px;min-height:42px;font-weight:700;cursor:pointer;font-size:15px}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--shu);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+label.f{display:block;font-size:14px;color:var(--sub);font-weight:700;margin:8px 0 4px}
+input[type=text],input[type=search],select,textarea{width:100%;border:1.5px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:17px;background:#fff;min-height:46px}
+textarea{resize:vertical;min-height:96px;line-height:1.6}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(201,154,59,.35);border-color:var(--kin)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f3{display:grid;grid-template-columns:1fr 1fr 110px;gap:10px}
+.slider{display:grid;grid-template-columns:92px 1fr 52px;align-items:center;gap:8px;margin:6px 0}
+.slider span.l{font-size:15px;font-weight:700;color:var(--sub)}
+.slider output{font-size:14px;text-align:right;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--shu);height:32px}
+.chk{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid var(--bd);border-radius:12px;background:#fff;cursor:pointer;font-weight:600;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--shu)}
+.note{font-size:14px;color:var(--sub)}
+.privacy{background:#EEF6EE;border:1px solid #C9E4C9;color:#256029;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:600}
+.hidden{display:none!important}
+
+/* preview */
+.prev-box{background:linear-gradient(160deg,#F4EBDD,#EFE2CE);border-radius:16px;padding:14px;display:flex;justify-content:center;align-items:center}
+canvas#cv{display:block;max-width:100%;height:auto;max-height:78vh;box-shadow:0 8px 26px rgba(60,40,10,.22);background:#fff;touch-action:none;cursor:grab}
+canvas#cv.land{max-height:60vh}
+.share-guide{margin-top:10px;background:#EFFBF3;border:1.5px solid #A9E8C0;border-radius:14px;padding:12px 14px}
+.share-guide ol{margin:6px 0 8px 20px;padding:0}
+.msg{margin-top:8px;font-weight:700;color:var(--ai);min-height:1.2em}
+
+/* address photo */
+.photo-pane{background:#2B2622;border-radius:14px;overflow:auto;height:420px;display:flex;align-items:flex-start;justify-content:center;position:relative}
+.photo-pane .ph{color:#E8DCCB;align-self:center;text-align:center;padding:20px}
+.photo-pane img{display:block;transform-origin:top center;max-width:100%}
+.addr-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.prog{height:12px;background:#EFE6D8;border-radius:999px;overflow:hidden;margin-top:8px}
+.prog>div{height:100%;width:0;background:linear-gradient(90deg,var(--kin),var(--shu));transition:width .2s}
+
+/* address book */
+.book{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto}
+.bk{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;border:1.5px solid var(--bd);border-radius:12px;padding:8px 10px;background:#fff}
+.bk.sel{border-color:var(--kin);background:#FFFBF2}
+.bk input[type=checkbox]{width:24px;height:24px;accent-color:var(--shu)}
+.bk .nm{font-weight:700;font-size:17px}
+.bk .ad{font-size:14px;color:var(--sub)}
+.badge{display:inline-block;background:#FFF1CC;color:#8A6410;border:1px solid #E8C877;border-radius:6px;font-size:12px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.empty{padding:18px;text-align:center;color:var(--sub);border:1.5px dashed var(--bd);border-radius:12px}
+
+/* front postcard */
+.pc-wrap{display:flex;justify-content:center;padding:8px 0}
+.pc-scale{position:relative}
+.pc{position:relative;width:100mm;height:148mm;background:#FFFEFB;overflow:hidden;box-shadow:0 8px 26px rgba(60,40,10,.22);font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","BIZ UDPMincho",serif;color:#222;
+  background-image:linear-gradient(#FFFEFB,#FFFEFB),repeating-linear-gradient(45deg,rgba(201,154,59,.05) 0 2px,transparent 2px 9px)}
+.pc .v{position:absolute;writing-mode:vertical-rl;text-orientation:mixed;line-height:1;white-space:nowrap}
+.pc .zip{position:absolute;top:7mm;right:8mm;display:flex;align-items:center;gap:.8mm}
+.pc .zip i{display:block;width:5.6mm;height:7.4mm;border:.35mm solid #D9463B;font-style:normal;font-family:"Noto Sans CJK JP","Yu Gothic",sans-serif;font-size:5mm;text-align:center;line-height:7mm;color:#222}
+.pc .zip b{display:block;width:2.4mm;height:.4mm;background:#D9463B;margin:0 .3mm}
+.pc .zip .gap{width:1.4mm}
+.pc .mark{position:absolute;top:5mm;left:7mm;font-size:3.2mm;letter-spacing:1.2mm;color:#B8341F;border:.3mm solid #B8341F;padding:.6mm 0 .6mm 1.2mm}
+.pc .raddr{top:21mm;right:8mm;height:118mm;font-size:4.3mm;display:flex;flex-direction:row;gap:2.2mm;letter-spacing:.4mm}
+.pc .raddr div{white-space:nowrap}
+.pc .rname{top:24mm;left:0;right:0;height:100mm;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:3mm}
+.pc .rname .nm{font-size:9mm;letter-spacing:2.2mm;display:block;text-align:start}
+.pc .rname .nm .hon{font-size:6mm;letter-spacing:.5mm;margin-block-start:5mm}
+.pc .rname .co{font-size:3.8mm;letter-spacing:.4mm;margin-top:1mm;color:#333}
+.pc .snd{bottom:14mm;left:6mm;max-height:56mm;font-size:3.1mm;display:flex;flex-direction:column;align-items:flex-start;gap:1.6mm;letter-spacing:.3mm;color:#333}
+.pc .snd .sn{font-size:4.6mm;letter-spacing:1mm}
+.pc .snd.zip2{position:absolute;bottom:6mm;left:6mm;font-size:3.2mm;letter-spacing:.4mm;font-family:"Noto Sans CJK JP","Yu Gothic",sans-serif}
+.pc .yr2{position:absolute;bottom:4mm;right:6mm;font-size:2.6mm;color:#B9A98F;letter-spacing:.3mm}
+.dg{text-orientation:upright}
+.tcy{text-combine-upright:all;-webkit-text-combine:horizontal}
+.hb{font-feature-settings:"vert" 1}
+
+/* print */
+#printRoot{display:none}
+@page{size:100mm 148mm;margin:0}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  .pg{width:100mm;height:148mm;overflow:hidden;position:relative;page-break-after:always;break-after:page}
+  .pg.land{width:148mm;height:100mm}
+  .pg img{display:block;width:100%;height:100%}
+  .pg .pc{box-shadow:none}
+}
+
+@media (max-width:900px){
+  .grid2,.addr-grid{grid-template-columns:1fr}
+  .sticky{position:static}
+  canvas#cv{max-height:70vh}
+}
+@media (max-width:520px){
+  .btn{padding-left:10px;padding-right:10px}
+  #btnPng,#btnJpg,#btnPrintBack{font-size:14px;padding-left:6px;padding-right:6px;white-space:nowrap}
+  #btnPrintBack{flex-basis:100%!important}
+  main{padding:10px}
+  .hd h1{font-size:21px}
+  .hd-seal{width:44px;height:44px;font-size:27px}
+  .tab{font-size:14px;padding:10px 4px}
+  .tab .n{display:none}
+  .f2,.f3{grid-template-columns:1fr}
+  .card{padding:14px 12px}
+  .photo-pane{height:320px}
+}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div class="hd-in">
+    <div class="hd-seal mincho">未</div>
+    <div>
+      <h1 class="mincho">年賀状作成アプリ</h1>
+      <div class="yr">2027年　令和九年　元旦　／　未年</div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="design" aria-selected="true"><span class="n">1</span>裏面デザイン</button>
+    <button class="tab" role="tab" data-tab="addr" aria-selected="false"><span class="n">2</span>住所・宛名</button>
+    <button class="tab" role="tab" data-tab="front" aria-selected="false"><span class="n">3</span>宛名面・印刷</button>
+  </nav>
+</header>
+
+<main>
+<!-- ===================== 1 裏面デザイン ===================== -->
+<section class="panel on" id="panel-design">
+  <div class="grid2">
+    <div class="sticky">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div class="seg" id="segOrient">
+            <button data-orient="portrait" aria-pressed="true">縦向き</button>
+            <button data-orient="landscape" aria-pressed="false">横向き</button>
+          </div>
+          <span class="note">写真は指やマウスで動かせます</span>
+        </div>
+        <div class="prev-box"><canvas id="cv" width="1181" height="1748"></canvas></div>
+      </div>
+      <div class="card">
+        <button class="btn line block" id="btnLine">💬 LINEで共有する</button>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="btnPng" style="flex:1">画像を保存（PNG）</button>
+          <button class="btn" id="btnJpg" style="flex:1">画像を保存（JPEG）</button>
+          <button class="btn ai" id="btnPrintBack" style="flex:1">裏面を印刷（はがき）</button>
+        </div>
+        <div class="share-guide hidden" id="shareGuide">
+          <b>画像を保存しました。</b>LINEで送る手順：
+          <ol>
+            <li>LINEを開き、送りたい相手のトークを開きます。</li>
+            <li>入力欄の「＋」（または写真のマーク）を押します。</li>
+            <li>保存した「年賀状_2027」の画像を選んで送信します。</li>
+          </ol>
+          <a class="btn sm" id="lineLink" href="https://line.me/R/" target="_blank" rel="noopener" style="background:var(--line);color:#fff;border-color:var(--line)">LINEを開く</a>
+        </div>
+        <div class="msg" id="designMsg"></div>
+        <p class="note" style="margin:6px 0 0">🔒 写真や入力内容は、この端末の中だけで処理され、外部には送信されません。</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2><span class="ic">📷</span>写真を取り込む</h2>
+        <div class="row">
+          <label class="btn pri" for="fileDesign">写真を選ぶ・撮影する</label>
+          <input type="file" id="fileDesign" accept="image/*" class="hidden">
+          <button class="btn kin" id="btnSamplePhoto">サンプル写真で試す</button>
+        </div>
+        <h3>写真の位置・大きさ</h3>
+        <div class="slider"><span class="l">拡大・縮小</span><input type="range" id="rgZoom" min="50" max="250" value="100"><output id="oZoom">100%</output></div>
+        <div class="row">
+          <button class="btn sm" id="btnRot">↻ 90°回転</button>
+          <button class="btn sm" id="btnResetPos">位置をリセット</button>
+        </div>
+        <h3>明るさ・色あい</h3>
+        <div class="slider"><span class="l">明るさ</span><input type="range" id="rgBright" min="50" max="150" value="100"><output id="oBright">100%</output></div>
+        <div class="slider"><span class="l">コントラスト</span><input type="range" id="rgContrast" min="50" max="150" value="100"><output id="oContrast">100%</output></div>
+        <div class="slider"><span class="l">鮮やかさ</span><input type="range" id="rgSat" min="0" max="200" value="100"><output id="oSat">100%</output></div>
+        <h3>フィルター（ワンタッチ）</h3>
+        <div class="chips" id="chipsFilter"></div>
+        <h3>フレーム</h3>
+        <div class="chips" id="chipsFrame"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="ic">🖌️</span>賀詞とあいさつ文</h2>
+        <h3>賀詞</h3>
+        <div class="chips" id="chipsGreet"></div>
+        <h3>あいさつ文</h3>
+        <div class="chips" id="chipsMsg" style="margin-bottom:8px"></div>
+        <textarea id="txMsg" aria-label="あいさつ文"></textarea>
+        <div class="row" style="margin-top:8px">
+          <label class="chk"><input type="checkbox" id="ckYear" checked>「令和九年　元旦」を入れる</label>
+          <label class="chk"><input type="checkbox" id="ckSender">差出人を裏面に入れる</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="ic">🔤</span>文字のデザイン</h2>
+        <h3>文字の位置</h3>
+        <div class="chips" id="chipsPos"></div>
+        <h3>文字の色</h3>
+        <div class="chips" id="chipsColor"></div>
+        <div class="f2">
+          <div><label class="f" for="selFont">書体</label>
+            <select id="selFont"><option value="mincho">明朝体</option><option value="gothic">ゴシック体</option><option value="maru">丸ゴシック</option></select></div>
+          <div><label class="f" for="rgFont">文字の大きさ</label>
+            <input type="range" id="rgFont" min="60" max="160" value="100"></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="chk"><input type="checkbox" id="ckShadow" checked>文字に影をつけて読みやすくする</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="ic">🌸</span>お正月の飾り</h2>
+        <div class="chips">
+          <label class="chk"><input type="checkbox" id="ckSeal" checked>「未」の落款印</label>
+          <label class="chk"><input type="checkbox" id="ckUme">梅の花</label>
+          <label class="chk"><input type="checkbox" id="ckFuji">富士山と初日の出</label>
+          <label class="chk"><input type="checkbox" id="ckFoil" checked>金箔ちらし</label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2 住所・宛名 ===================== -->
+<section class="panel" id="panel-addr">
+  <div class="card">
+    <h2><span class="ic">📸</span>写真から住所を取り込む</h2>
+    <div class="privacy">🔒 写真は端末内だけで処理され、外部には送信されません。（自動読み取りを使うときだけ、文字認識のプログラムをインターネットから読み込みます。写真そのものは送りません）</div>
+    <div class="addr-grid" style="margin-top:12px">
+      <div>
+        <div class="row">
+          <label class="btn pri" for="fileAddr">住所の写真を選ぶ・撮影する</label>
+          <input type="file" id="fileAddr" accept="image/*" capture="environment" class="hidden">
+          <button class="btn sm" id="btnAddrRot">↻ 回転</button>
+        </div>
+        <div class="slider"><span class="l">写真の拡大</span><input type="range" id="rgAddrZoom" min="100" max="300" value="100"><output id="oAddrZoom">100%</output></div>
+        <div class="photo-pane" id="addrPane"><div class="ph">ここに住所の写真が表示されます<br>（はがき・名刺・封筒など）</div></div>
+        <button class="btn ai block" id="btnOcr" style="margin-top:10px">写真から文字を読み取る（自動OCR）</button>
+        <div class="prog hidden" id="ocrProg"><div></div></div>
+        <div class="msg" id="ocrMsg"></div>
+        <label class="f" for="txOcr">読み取った文字（直したり、貼り付けたりできます）</label>
+        <textarea id="txOcr" placeholder="例）&#10;〒811-3101&#10;福岡県古賀市○○1-2-3&#10;山田 太郎 様"></textarea>
+        <button class="btn kin block" id="btnParse" style="margin-top:8px">読み取りテキストから自動振り分け</button>
+      </div>
+      <div>
+        <h3 style="margin-top:0">宛先の入力（写真を見ながら直せます）</h3>
+        <div class="f2">
+          <div><label class="f" for="inZip">郵便番号</label><input type="text" id="inZip" inputmode="numeric" placeholder="811-3101"></div>
+          <div><label class="f" for="inHonor">敬称</label><select id="inHonor"><option>様</option><option>御中</option><option>先生</option><option value="">なし</option></select></div>
+        </div>
+        <label class="f" for="inAddr1">住所1</label><input type="text" id="inAddr1" placeholder="福岡県古賀市○○1-2-3">
+        <label class="f" for="inAddr2">住所2（建物名・部屋番号など）</label><input type="text" id="inAddr2">
+        <label class="f" for="inCompany">会社名・役職</label><input type="text" id="inCompany">
+        <label class="f" for="inName">氏名</label><input type="text" id="inName" placeholder="山田 太郎">
+        <div class="row" style="margin-top:12px">
+          <button class="btn pri" id="btnSaveAddr" style="flex:1">住所録に保存</button>
+          <button class="btn" id="btnClearAddr">入力を消す</button>
+        </div>
+        <div class="msg" id="addrMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0"><span class="ic">📒</span>住所録　<span class="note" id="bookCount"></span></h2>
+      <div class="row">
+        <button class="btn sm" id="btnSampleAddr">サンプルを追加</button>
+        <button class="btn sm" id="btnCsvEx">CSV書き出し</button>
+        <label class="btn sm" for="fileCsv">CSV読み込み</label>
+        <input type="file" id="fileCsv" accept=".csv,text/csv" class="hidden">
+      </div>
+    </div>
+    <div class="row" style="margin:10px 0">
+      <input type="search" id="inSearch" placeholder="名前・住所・会社名で検索" style="flex:1;min-width:180px">
+      <button class="btn sm" id="btnAll">すべて選ぶ</button>
+      <button class="btn sm" id="btnNone">選択を外す</button>
+    </div>
+    <div class="book" id="book"></div>
+    <div class="msg" id="bookMsg"></div>
+    <p class="note">チェックを付けた宛先が「宛名面・印刷」でまとめて印刷されます。住所録はこの端末の中（ブラウザ）に保存されます。</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="ic">✉️</span>差出人設定</h2>
+    <div class="f2">
+      <div><label class="f" for="sZip">郵便番号</label><input type="text" id="sZip" inputmode="numeric" placeholder="811-3101"></div>
+      <div><label class="f" for="sCompany">会社名・事務所名（任意）</label><input type="text" id="sCompany"></div>
+    </div>
+    <label class="f" for="sAddr1">住所1</label><input type="text" id="sAddr1">
+    <label class="f" for="sAddr2">住所2（建物名など）</label><input type="text" id="sAddr2">
+    <label class="f" for="sName">氏名</label><input type="text" id="sName">
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="btnSaveSender">差出人を保存</button><span class="msg" id="senderMsg"></span></div>
+  </div>
+</section>
+
+<!-- ===================== 3 宛名面・印刷 ===================== -->
+<section class="panel" id="panel-front">
+  <div class="grid2">
+    <div class="card">
+      <h2><span class="ic">🎴</span>宛名面プレビュー（縦書き）</h2>
+      <div class="pc-wrap"><div class="pc-scale" id="pcScale"><div id="pcHolder"></div></div></div>
+    </div>
+    <div>
+      <div class="card">
+        <h2><span class="ic">👥</span>宛先を選ぶ</h2>
+        <div class="row">
+          <button class="btn" id="btnPrev">◀ 前へ</button>
+          <select id="selRecip" style="flex:1;min-width:160px" aria-label="宛先"></select>
+          <button class="btn" id="btnNext">次へ ▶</button>
+        </div>
+        <div class="note" id="recipInfo" style="margin-top:6px"></div>
+        <label class="f" for="selNum">住所の数字の書き方</label>
+        <select id="selNum"><option value="up">算用数字を縦に立てる（1 2 3）</option><option value="kanji">漢数字にする（一二三）</option><option value="tcy">2桁ずつ横に並べる</option></select>
+      </div>
+      <div class="card">
+        <h2><span class="ic">🖨️</span>印刷</h2>
+        <div class="row">
+          <button class="btn pri" id="btnPrintOne" style="flex:1">この1枚を印刷</button>
+          <button class="btn ai" id="btnPrintAll" style="flex:1">チェックした全員をまとめて印刷</button>
+        </div>
+        <div class="msg" id="frontMsg"></div>
+        <p class="note">印刷画面で、用紙サイズを「はがき」、余白を「なし」、倍率を「100%」にしてください。プリンターによって印刷位置が少しずれることがあります。最初は普通紙で試し刷りをおすすめします。</p>
+        <button class="btn sm" id="btnGoSender" style="margin-top:6px">差出人設定を開く</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="printRoot"></div>
+<style id="pageStyle"></style>
+
+<script>
+(function(){
+'use strict';
+const $ = (id)=>document.getElementById(id);
+const esc = (s)=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- storage ---------- */
+const LS = { book:'nenga2027_book', sender:'nenga2027_sender', design:'nenga2027_design' };
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+
+/* ---------- tabs ---------- */
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on', p.id==='panel-'+name));
+  if(name==='front'){ renderFront(); }
+  if(name==='design'){ draw(); }
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+/* =====================================================================
+   裏面デザイン
+   ===================================================================== */
+const FONTS = {
+  mincho:'"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif CJK JP","BIZ UDPMincho",serif',
+  gothic:'"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif',
+  maru:'"Hiragino Maru Gothic ProN","Zen Maru Gothic","BIZ UDPGothic","Hiragino Sans","Noto Sans CJK JP",sans-serif'
+};
+const FILTERS = {
+  'オリジナル':      {b:100,c:100,s:100,extra:''},
+  '明るく華やか':    {b:112,c:106,s:135,extra:''},
+  '温かみ':          {b:105,c:102,s:112,extra:'sepia(28%)'},
+  '和風セピア':      {b:104,c:96,s:100,extra:'sepia(75%)'},
+  'くっきり':        {b:100,c:128,s:118,extra:''},
+  'モノクロ':        {b:104,c:112,s:100,extra:'grayscale(100%)'}
+};
+const FRAMES = ['全面写真','和紙ふちどり','金線フレーム','紅白モダン','ぽち袋風フレーム'];
+const GREETS = ['謹賀新年','あけましておめでとうございます','賀正','迎春','HAPPY NEW YEAR 2027','なし'];
+const MSGS = {
+  'ビジネス向け':'旧年中は格別のご厚情を賜り\n厚く御礼申し上げます\n本年も変わらぬお引き立てのほど\nよろしくお願い申し上げます',
+  '親しい方向け':'あけまして おめでとう ございます\n今年も楽しい一年に なりますように\nどうぞよろしく お願いします',
+  'シンプル':'あけまして おめでとうございます\n本年もよろしく お願いいたします'
+};
+const POS = ['上部','中央','下部','白帯つき'];
+const COLORS = { '白':'#FFFFFF', '黒':'#2B2622', '朱':'#C83E2B', '金':'#C9A24A' };
+
+const D0 = { orient:'portrait', zoom:100, rot:0, dx:0, dy:0, bright:100, contrast:100, sat:100, filter:'オリジナル',
+  frame:'和紙ふちどり', greet:'謹賀新年', msg:MSGS['ビジネス向け'], year:true, sender:false,
+  pos:'上部', color:'白', font:'mincho', fsize:100, shadow:true, seal:true, ume:false, fuji:false, foil:true };
+let D = Object.assign({}, D0, load(LS.design, {}));
+let photo = null; // Image or canvas
+
+const cv = $('cv'), ctx = cv.getContext('2d');
+
+function persistDesign(){ const c = Object.assign({}, D); save(LS.design, c); }
+
+/* chips builder */
+function chips(box, items, get, set, cls){
+  const el = $(box); el.innerHTML = '';
+  items.forEach(it=>{
+    const b = document.createElement('button'); b.type='button'; b.className='chip'+(cls?' '+cls:''); b.textContent = it;
+    b.dataset.v = it; b.setAttribute('aria-pressed', get()===it);
+    b.addEventListener('click', ()=>{ set(it); [...el.children].forEach(x=>x.setAttribute('aria-pressed', x.dataset.v===get())); persistDesign(); draw(); });
+    el.appendChild(b);
+  });
+}
+function refreshChips(box, get){ [...$(box).children].forEach(x=>x.setAttribute('aria-pressed', x.dataset.v===get())); }
+
+chips('chipsFilter', Object.keys(FILTERS), ()=>D.filter, v=>{ const f=FILTERS[v]; D.filter=v; D.bright=f.b; D.contrast=f.c; D.sat=f.s; syncSliders(); });
+chips('chipsFrame', FRAMES, ()=>D.frame, v=>{ D.frame=v; });
+chips('chipsGreet', GREETS, ()=>D.greet, v=>{ D.greet=v; });
+chips('chipsPos', POS, ()=>D.pos, v=>{ D.pos=v; });
+chips('chipsColor', Object.keys(COLORS), ()=>D.color, v=>{ D.color=v; });
+chips('chipsMsg', Object.keys(MSGS), ()=>Object.keys(MSGS).find(k=>MSGS[k]===D.msg)||'', v=>{ D.msg=MSGS[v]; $('txMsg').value=D.msg; });
+
+/* orientation */
+$('segOrient').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  D.orient = b.dataset.orient; D.dx=0; D.dy=0;
+  [...$('segOrient').children].forEach(x=>x.setAttribute('aria-pressed', x.dataset.orient===D.orient));
+  persistDesign(); draw();
+});
+
+/* sliders */
+function syncSliders(){
+  $('rgZoom').value=D.zoom; $('oZoom').textContent=D.zoom+'%';
+  $('rgBright').value=D.bright; $('oBright').textContent=D.bright+'%';
+  $('rgContrast').value=D.contrast; $('oContrast').textContent=D.contrast+'%';
+  $('rgSat').value=D.sat; $('oSat').textContent=D.sat+'%';
+  $('rgFont').value=D.fsize;
+}
+[['rgZoom','zoom','oZoom'],['rgBright','bright','oBright'],['rgContrast','contrast','oContrast'],['rgSat','sat','oSat'],['rgFont','fsize',null]].forEach(([id,key,out])=>{
+  $(id).addEventListener('input', e=>{ D[key]=+e.target.value; if(out) $(out).textContent=D[key]+'%'; persistDesign(); draw(); });
+});
+$('btnRot').addEventListener('click', ()=>{ D.rot=(D.rot+90)%360; persistDesign(); draw(); });
+$('btnResetPos').addEventListener('click', ()=>{ D.zoom=100; D.rot=0; D.dx=0; D.dy=0; syncSliders(); persistDesign(); draw(); });
+
+/* text inputs & checks */
+$('txMsg').value = D.msg;
+$('txMsg').addEventListener('input', e=>{ D.msg=e.target.value; refreshChips('chipsMsg', ()=>Object.keys(MSGS).find(k=>MSGS[k]===D.msg)||''); persistDesign(); draw(); });
+$('selFont').value = D.font;
+$('selFont').addEventListener('change', e=>{ D.font=e.target.value; persistDesign(); draw(); });
+[['ckYear','year'],['ckSender','sender'],['ckShadow','shadow'],['ckSeal','seal'],['ckUme','ume'],['ckFuji','fuji'],['ckFoil','foil']].forEach(([id,key])=>{
+  $(id).checked = !!D[key];
+  $(id).addEventListener('change', e=>{ D[key]=e.target.checked; persistDesign(); draw(); });
+});
+[...$('segOrient').children].forEach(x=>x.setAttribute('aria-pressed', x.dataset.orient===D.orient));
+syncSliders();
+
+/* photo loading */
+function loadImageFile(file){
+  return new Promise((resolve, reject)=>{
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = ()=>{ resolve(img); };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('load')); };
+    img.src = url;
+  });
+}
+$('fileDesign').addEventListener('change', async e=>{
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  try{
+    photo = await loadImageFile(f);
+    D.zoom=100; D.rot=0; D.dx=0; D.dy=0; syncSliders();
+    $('designMsg').textContent = '写真を読み込みました。写真をドラッグして位置を動かせます。';
+    draw();
+  }catch(err){
+    $('designMsg').textContent = 'この写真は読み込めませんでした。JPEGかPNGの写真でお試しください。';
+  }
+  e.target.value='';
+});
+
+/* sample photo: painted with canvas (sunrise, Mt. Fuji, plum) */
+function makeSamplePhoto(){
+  const c = document.createElement('canvas'); c.width=1600; c.height=2200;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0,0,0,1500);
+  sky.addColorStop(0,'#2E3E6E'); sky.addColorStop(.35,'#8C5A86'); sky.addColorStop(.62,'#E78B6A'); sky.addColorStop(.85,'#F7C98A'); sky.addColorStop(1,'#FBE3B5');
+  g.fillStyle = sky; g.fillRect(0,0,1600,2200);
+  // sun
+  const sx=800, sy=1080, sr=330;
+  const glow = g.createRadialGradient(sx,sy,sr*.6,sx,sy,sr*2.2);
+  glow.addColorStop(0,'rgba(255,220,150,.75)'); glow.addColorStop(1,'rgba(255,200,120,0)');
+  g.fillStyle=glow; g.fillRect(0,0,1600,2200);
+  g.fillStyle='#E23B2A'; g.beginPath(); g.arc(sx,sy,sr,0,Math.PI*2); g.fill();
+  // clouds
+  g.fillStyle='rgba(255,236,210,.35)';
+  [[200,520,380,40],[1250,420,420,46],[500,760,300,30],[1150,820,340,34]].forEach(([x,y,w,h])=>{ g.beginPath(); g.ellipse(x,y,w,h,0,0,Math.PI*2); g.fill(); });
+  // far mountains
+  g.fillStyle='#6E5A86'; g.beginPath(); g.moveTo(0,1500); g.lineTo(300,1300); g.lineTo(520,1460); g.lineTo(760,1340); g.lineTo(1000,1500); g.lineTo(0,1560); g.closePath(); g.fill();
+  // Fuji
+  g.fillStyle='#3D4A78'; g.beginPath(); g.moveTo(330,1660); g.quadraticCurveTo(640,1240,760,1150); g.lineTo(840,1150); g.quadraticCurveTo(980,1260,1290,1660); g.closePath(); g.fill();
+  g.fillStyle='#F7F3EE'; g.beginPath(); g.moveTo(690,1225); g.lineTo(760,1150); g.lineTo(840,1150); g.lineTo(915,1230); g.lineTo(860,1205); g.lineTo(830,1250); g.lineTo(790,1200); g.lineTo(745,1252); g.closePath(); g.fill();
+  // sea / mist
+  const sea = g.createLinearGradient(0,1600,0,2200);
+  sea.addColorStop(0,'#C9A36B'); sea.addColorStop(.4,'#8E7A6A'); sea.addColorStop(1,'#4E4658');
+  g.fillStyle=sea; g.fillRect(0,1640,1600,560);
+  g.fillStyle='rgba(255,225,170,.35)';
+  for(let i=0;i<14;i++){ const y=1680+i*36; const w=120+ (i*53)%260; g.fillRect(sx-w/2+(i%2?30:-20), y, w, 6); }
+  g.fillStyle='rgba(255,240,220,.45)'; g.fillRect(0,1600,1600,70);
+  // plum branch
+  g.strokeStyle='#4A2E2A'; g.lineCap='round';
+  g.lineWidth=34; g.beginPath(); g.moveTo(-20,120); g.quadraticCurveTo(380,200,760,120); g.stroke();
+  g.lineWidth=18; g.beginPath(); g.moveTo(380,190); g.quadraticCurveTo(520,330,640,420); g.stroke();
+  g.lineWidth=12; g.beginPath(); g.moveTo(600,150); g.quadraticCurveTo(700,250,690,360); g.stroke();
+  const blossoms=[[180,150,62],[330,190,54],[470,215,66],[640,140,58],[560,360,50],[690,330,44],[720,110,40]];
+  blossoms.forEach(([x,y,r],i)=>drawPlum(g,x,y,r, i%2? '#F6C6D0':'#FBE3E8', '#C83E5B'));
+  return c;
+}
+function drawPlum(g,x,y,r,petal,center){
+  g.save(); g.translate(x,y);
+  for(let i=0;i<5;i++){
+    g.save(); g.rotate(i*Math.PI*2/5);
+    g.fillStyle=petal; g.beginPath(); g.arc(0,-r*.55,r*.5,0,Math.PI*2); g.fill();
+    g.restore();
+  }
+  g.fillStyle=center; g.beginPath(); g.arc(0,0,r*.2,0,Math.PI*2); g.fill();
+  g.strokeStyle=center; g.lineWidth=Math.max(1,r*.05);
+  for(let i=0;i<8;i++){ const a=i*Math.PI/4; g.beginPath(); g.moveTo(0,0); g.lineTo(Math.cos(a)*r*.42, Math.sin(a)*r*.42); g.stroke(); }
+  g.restore();
+}
+$('btnSamplePhoto').addEventListener('click', ()=>{
+  photo = makeSamplePhoto();
+  D.zoom=100; D.rot=0; D.dx=0; D.dy=0; syncSliders();
+  $('designMsg').textContent='サンプル写真を表示しました。フィルターやフレームを試してみてください。';
+  draw();
+});
+
+/* drag photo */
+let drag=null;
+cv.addEventListener('pointerdown', e=>{ if(!photo) return; drag={x:e.clientX,y:e.clientY,dx:D.dx,dy:D.dy}; cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
+cv.addEventListener('pointermove', e=>{
+  if(!drag) return;
+  const r = cv.getBoundingClientRect(); const k = cv.width / r.width;
+  D.dx = drag.dx + (e.clientX-drag.x)*k; D.dy = drag.dy + (e.clientY-drag.y)*k; draw();
+});
+function endDrag(){ if(drag){ drag=null; cv.style.cursor='grab'; persistDesign(); } }
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+
+/* ---------- drawing ---------- */
+function dims(){ return D.orient==='landscape' ? {W:1748,H:1181} : {W:1181,H:1748}; }
+
+function frameInsets(W,H){
+  const m = Math.round(Math.min(W,H)*0.055);
+  switch(D.frame){
+    case '全面写真': return {t:0,r:0,b:0,l:0};
+    case 'ぽち袋風フレーム': return {t:Math.round(m*1.3), r:Math.round(m*1.3), b:Math.round(m*1.3), l:Math.round(m*1.3)};
+    default: return {t:m,r:m,b:m,l:m};
+  }
+}
+function washiFill(g,W,H,color){
+  g.fillStyle=color; g.fillRect(0,0,W,H);
+  // subtle fibers
+  let seed=7; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  g.save(); g.globalAlpha=.10; g.strokeStyle='#A88B5A'; g.lineWidth=1.5;
+  for(let i=0;i<260;i++){ const x=rnd()*W, y=rnd()*H, l=10+rnd()*40, a=rnd()*Math.PI; g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*l, y+Math.sin(a)*l); g.stroke(); }
+  g.restore();
+}
+
+function drawPhoto(g, area){
+  g.save();
+  g.beginPath(); g.rect(area.x, area.y, area.w, area.h); g.clip();
+  if(!photo){
+    washiFill(g, cv.width, cv.height, '#FBF6EC');
+    g.fillStyle='#B9A27A'; g.textAlign='center'; g.textBaseline='middle';
+    g.font='500 46px '+FONTS.gothic;
+    g.fillText('写真を取り込むか', area.x+area.w/2, area.y+area.h*.80);
+    g.fillText('「サンプル写真で試す」を押してください', area.x+area.w/2, area.y+area.h*.80+66);
+    g.restore(); return;
+  }
+  const f = FILTERS[D.filter]||FILTERS['オリジナル'];
+  const parts = ['brightness('+D.bright+'%)','contrast('+D.contrast+'%)','saturate('+D.sat+'%)'];
+  if(f.extra) parts.push(f.extra);
+  try{ g.filter = parts.join(' '); }catch(e){}
+  const pw = photo.width, ph = photo.height;
+  const swap = D.rot%180!==0;
+  const ew = swap?ph:pw, eh = swap?pw:ph;
+  const base = Math.max(area.w/ew, area.h/eh);
+  const s = base * D.zoom/100;
+  g.translate(area.x+area.w/2 + D.dx, area.y+area.h/2 + D.dy);
+  g.rotate(D.rot*Math.PI/180);
+  g.drawImage(photo, -pw*s/2, -ph*s/2, pw*s, ph*s);
+  g.restore();
+}
+
+function drawFrame(g,W,H,ins){
+  switch(D.frame){
+    case '全面写真': return;
+    case '和紙ふちどり': {
+      g.save(); g.beginPath(); g.rect(0,0,W,H); g.rect(ins.l,ins.t,W-ins.l-ins.r,H-ins.t-ins.b); g.clip('evenodd');
+      washiFill(g,W,H,'#F6EEDF'); g.restore();
+      g.strokeStyle='rgba(201,154,59,.9)'; g.lineWidth=4; g.strokeRect(ins.l-2,ins.t-2,W-ins.l-ins.r+4,H-ins.t-ins.b+4);
+      g.strokeStyle='rgba(200,62,43,.55)'; g.lineWidth=2; g.strokeRect(ins.l*.45,ins.t*.45,W-ins.l*.9,H-ins.t*.9);
+      break; }
+    case '金線フレーム': {
+      g.save(); g.beginPath(); g.rect(0,0,W,H); g.rect(ins.l,ins.t,W-ins.l-ins.r,H-ins.t-ins.b); g.clip('evenodd');
+      g.fillStyle='#1F3A5F'; g.fillRect(0,0,W,H); g.restore();
+      const gold = g.createLinearGradient(0,0,W,H); gold.addColorStop(0,'#E8C877'); gold.addColorStop(.5,'#B98A2E'); gold.addColorStop(1,'#F1DA96');
+      g.strokeStyle=gold; g.lineWidth=10; g.strokeRect(ins.l-12,ins.t-12,W-ins.l-ins.r+24,H-ins.t-ins.b+24);
+      g.lineWidth=3; g.strokeRect(ins.l*.4,ins.t*.4,W-ins.l*.8,H-ins.t*.8);
+      break; }
+    case '紅白モダン': {
+      g.save(); g.beginPath(); g.rect(0,0,W,H); g.rect(ins.l,ins.t,W-ins.l-ins.r,H-ins.t-ins.b); g.clip('evenodd');
+      g.fillStyle='#FBF7F0'; g.fillRect(0,0,W,H); g.restore();
+      // red bands top & bottom
+      g.fillStyle='#C83E2B'; g.fillRect(0,0,W,ins.t*.55); g.fillRect(0,H-ins.b*.55,W,ins.b*.55);
+      g.fillStyle='#C99A3B'; g.fillRect(0,ins.t*.55,W,6); g.fillRect(0,H-ins.b*.55-6,W,6);
+      g.strokeStyle='#C83E2B'; g.lineWidth=3; g.strokeRect(ins.l-8,ins.t-8,W-ins.l-ins.r+16,H-ins.t-ins.b+16);
+      break; }
+    case 'ぽち袋風フレーム': {
+      g.save(); g.beginPath(); g.rect(0,0,W,H); g.rect(ins.l,ins.t,W-ins.l-ins.r,H-ins.t-ins.b); g.clip('evenodd');
+      washiFill(g,W,H,'#F8F1E3');
+      // seigaiha-like pattern
+      g.strokeStyle='rgba(200,62,43,.22)'; g.lineWidth=3;
+      const R=34;
+      for(let y=0;y<H+R;y+=R){ for(let x=((y/R)%2)*(R);x<W+R*2;x+=R*2){ for(let k=1;k<=3;k++){ g.beginPath(); g.arc(x,y,R*k/3,Math.PI,0); g.stroke(); } } }
+      g.restore();
+      g.strokeStyle='#C83E2B'; g.lineWidth=8; g.strokeRect(ins.l-10,ins.t-10,W-ins.l-ins.r+20,H-ins.t-ins.b+20);
+      g.strokeStyle='#C99A3B'; g.lineWidth=3; g.strokeRect(ins.l-22,ins.t-22,W-ins.l-ins.r+44,H-ins.t-ins.b+44);
+      // mizuhiki-like knots at corners
+      [[ins.l-10,ins.t-10],[W-ins.r+10,ins.t-10],[ins.l-10,H-ins.b+10],[W-ins.r+10,H-ins.b+10]].forEach(([x,y])=>{
+        g.fillStyle='#C83E2B'; g.beginPath(); g.arc(x,y,16,0,Math.PI*2); g.fill();
+        g.fillStyle='#E8C877'; g.beginPath(); g.arc(x,y,7,0,Math.PI*2); g.fill();
+      });
+      break; }
+  }
+}
+
+/* decorations */
+function drawSeal(g,x,y,size){
+  g.save(); g.translate(x,y); g.rotate(-0.04);
+  g.fillStyle='#C1272D'; roundRect(g,-size/2,-size/2,size,size,size*.08); g.fill();
+  g.strokeStyle='#F8E9D8'; g.lineWidth=size*.035; roundRect(g,-size*.40,-size*.40,size*.80,size*.80,size*.04); g.stroke();
+  g.fillStyle='#FBEFE0'; g.font='700 '+(size*.62)+'px '+FONTS.mincho; g.textAlign='center'; g.textBaseline='middle';
+  g.fillText('未', 0, size*.04);
+  g.restore();
+}
+function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function drawFuji(g,x,y,w){
+  const h=w*.42;
+  g.save(); g.translate(x,y);
+  g.fillStyle='#E23B2A'; g.beginPath(); g.arc(w*.5,-h*.95,w*.17,0,Math.PI*2); g.fill();
+  g.fillStyle='#3D4A78'; g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(w*.30,-h*.72,w*.44,-h); g.lineTo(w*.56,-h); g.quadraticCurveTo(w*.72,-h*.72,w,0); g.closePath(); g.fill();
+  g.fillStyle='#FFFFFF'; g.beginPath(); g.moveTo(w*.375,-h*.80); g.lineTo(w*.44,-h); g.lineTo(w*.56,-h); g.lineTo(w*.625,-h*.80); g.lineTo(w*.585,-h*.86); g.lineTo(w*.55,-h*.76); g.lineTo(w*.50,-h*.88); g.lineTo(w*.455,-h*.75); g.lineTo(w*.42,-h*.85); g.closePath(); g.fill();
+  g.restore();
+}
+function drawFoil(g,W,H){
+  let seed=11; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  g.save();
+  for(let i=0;i<70;i++){
+    const x=rnd()*W, y=rnd()*H, s=6+rnd()*16, a=rnd()*Math.PI;
+    g.save(); g.translate(x,y); g.rotate(a); g.globalAlpha=.45+rnd()*.45;
+    g.fillStyle = rnd()>.5 ? '#D4AF37' : '#E8C877';
+    if(rnd()>.5) g.fillRect(-s/2,-s/2,s,s*.8); else { g.beginPath(); g.ellipse(0,0,s*.6,s*.35,0,0,Math.PI*2); g.fill(); }
+    g.restore();
+  }
+  g.restore();
+}
+
+/* text block */
+function wrapLines(g, text, maxW){
+  const out=[];
+  String(text||'').split('\n').forEach(par=>{
+    if(par===''){ out.push(''); return; }
+    let line='';
+    for(const ch of par){
+      if(g.measureText(line+ch).width > maxW && line){ out.push(line); line=ch; } else line+=ch;
+    }
+    out.push(line);
+  });
+  return out;
+}
+function senderLines(){
+  const s = sender;
+  const L=[];
+  if(s.zip) L.push('〒'+s.zip);
+  if(s.addr1) L.push(s.addr1);
+  if(s.addr2) L.push(s.addr2);
+  if(s.company) L.push(s.company);
+  if(s.name) L.push(s.name);
+  return L;
+}
+
+function drawTexts(g,W,H,ins){
+  const land = D.orient==='landscape';
+  const k = (D.fsize/100) * (land?0.9:1);
+  const font = FONTS[D.font]||FONTS.mincho;
+  const col = COLORS[D.color]||'#C83E2B';
+  const colT = (D.pos==='白帯つき' && (D.color==='白')) ? '#2B2622' : col;
+  const cx = W/2;
+  const innerW = W - ins.l - ins.r;
+  const maxW = innerW*0.86;
+
+  // build lines: {t, size, weight, gap, font}
+  const lines=[];
+  const greet = D.greet;
+  if(greet && greet!=='なし'){
+    const latin = /[A-Z]/.test(greet);
+    if(greet==='あけまして おめでとうございます' || greet==='あけましておめでとうございます'){
+      lines.push({t:'あけましておめでとうございます', size:74*k, weight:700, gap:1.35, spacing: latin?0:6});
+    }else{
+      lines.push({t:greet, size:(latin?92:150)*k, weight:700, gap:1.25, spacing: latin?6:22, latin});
+    }
+  }
+  const msgLines = String(D.msg||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(msgLines.length){ lines.push({t:'', size:26*k, gap:1}); msgLines.forEach(t=>lines.push({t, size:46*k, weight:500, gap:1.6})); }
+  if(D.year){ lines.push({t:'', size:22*k, gap:1}); lines.push({t:'令和九年　元旦', size:44*k, weight:500, gap:1.5, spacing:6}); }
+  if(!lines.length && !(D.sender)) return;
+
+  // measure
+  const wrapped=[];
+  lines.forEach(L=>{
+    if(!L.t){ wrapped.push(L); return; }
+    g.font = L.weight+' '+L.size+'px '+font;
+    const parts = wrapLines(g, L.t, maxW);
+    parts.forEach(p=>wrapped.push(Object.assign({},L,{t:p})));
+  });
+  let total=0; wrapped.forEach(L=>{ total += L.size*L.gap; });
+
+  const snd = D.sender ? senderLines() : [];
+  const sndH = snd.length ? snd.length*40*1.45 + 30 : 0;
+
+  let top;
+  const pad = Math.max(ins.t, 40) + 40;
+  if(D.pos==='上部') top = pad;
+  else if(D.pos==='中央') top = (H - total)/2;
+  else top = H - pad - total - sndH - (D.pos==='白帯つき'? 30:0);
+  if(top < ins.t+20) top = ins.t+20;
+
+  const band = D.pos==='白帯つき';
+  if(band){
+    const by = top - 36, bh = total + sndH + 72;
+    g.save(); g.fillStyle='rgba(255,255,255,.86)'; g.fillRect(ins.l, by, W-ins.l-ins.r, bh);
+    g.fillStyle='rgba(201,154,59,.9)'; g.fillRect(ins.l, by, W-ins.l-ins.r, 5); g.fillRect(ins.l, by+bh-5, W-ins.l-ins.r, 5);
+    g.restore();
+  } else if(D.shadow && photo && (col==='#FFFFFF' || col==='#C9A24A')){
+    // soft translucent plate behind light text so it stays readable on bright photos
+    let mw = 0;
+    wrapped.forEach(L=>{ if(L.t){ g.font=L.weight+' '+L.size+'px '+font; mw=Math.max(mw, g.measureText(L.t).width + (L.spacing||0)*L.t.length); } });
+    if(snd.length) mw = Math.max(mw, innerW*0.5);
+    const pw2 = Math.min(innerW*0.96, mw + 90);
+    const py = top - 30, ph2 = total + sndH + 60;
+    g.save();
+    const grd = g.createRadialGradient(cx, py+ph2/2, pw2*0.15, cx, py+ph2/2, pw2*0.62);
+    grd.addColorStop(0,'rgba(20,16,30,.55)'); grd.addColorStop(.6,'rgba(20,16,30,.32)'); grd.addColorStop(1,'rgba(20,16,30,0)');
+    g.fillStyle=grd; g.fillRect(cx-pw2*0.75, py-40, pw2*1.5, ph2+80);
+    g.restore();
+  }
+
+  let y = top;
+  g.textAlign='center'; g.textBaseline='top';
+  wrapped.forEach(L=>{
+    if(L.t){
+      g.font = L.weight+' '+L.size+'px '+font;
+      g.save();
+      if(D.shadow && !band){
+        const light = (col==='#FFFFFF' || col==='#C9A24A');
+        g.shadowColor = light ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.85)';
+        g.shadowBlur = light ? 18 : 14; g.shadowOffsetY = light? 3:0;
+      }
+      g.fillStyle = colT;
+      drawSpaced(g, L.t, cx, y, L.spacing||0);
+      if(D.shadow && !band && !(col==='#FFFFFF'||col==='#C9A24A')){ /* second pass for crispness */ g.shadowColor='transparent'; }
+      g.restore();
+    }
+    y += L.size*L.gap;
+  });
+
+  if(snd.length){
+    y += 24;
+    g.font='500 '+38*k+'px '+font; g.fillStyle = band ? (D.color==='白' ? '#2B2622' : col) : col;
+    snd.forEach(t=>{ g.save(); if(D.shadow && !band){ g.shadowColor='rgba(255,255,255,.8)'; g.shadowBlur=10; } g.fillText(t, cx, y); g.restore(); y += 40*k*1.45; });
+  }
+}
+function drawSpaced(g, text, cx, y, spacing){
+  if(!spacing){ g.fillText(text, cx, y); return; }
+  const chars=[...text];
+  let w=0; chars.forEach(c=>w+=g.measureText(c).width+spacing); w-=spacing;
+  let x = cx - w/2;
+  const old = g.textAlign; g.textAlign='left';
+  chars.forEach(c=>{ g.fillText(c, x, y); x += g.measureText(c).width+spacing; });
+  g.textAlign = old;
+}
+
+function draw(){
+  const {W,H} = dims();
+  if(cv.width!==W || cv.height!==H){ cv.width=W; cv.height=H; }
+  cv.classList.toggle('land', D.orient==='landscape');
+  const ins = frameInsets(W,H);
+  const area = {x:ins.l, y:ins.t, w:W-ins.l-ins.r, h:H-ins.t-ins.b};
+  ctx.setTransform(1,0,0,1,0,0); ctx.filter='none';
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  drawPhoto(ctx, area);
+  drawFrame(ctx,W,H,ins);
+  if(D.foil) drawFoil(ctx,W,H);
+  if(D.fuji){ const w = Math.min(W,H)*.30; drawFuji(ctx, ins.l + 30, H - ins.b - 36, w); }
+  if(D.ume){
+    const r = Math.min(W,H)*.045;
+    const x0 = W - ins.r - r*1.2, y0 = ins.t + r*1.2;
+    drawPlum(ctx, x0, y0, r, '#F7CDD6', '#C83E5B');
+    drawPlum(ctx, x0 - r*2.1, y0 + r*.5, r*.7, '#FBE3E8', '#C83E5B');
+    drawPlum(ctx, x0 - r*.6, y0 + r*2.0, r*.55, '#F7CDD6', '#C83E5B');
+  }
+  drawTexts(ctx,W,H,ins);
+  if(D.seal){ const s = Math.min(W,H)*.105; drawSeal(ctx, W - ins.r - s*.75, H - ins.b - s*.75, s); }
+}
+
+/* ---------- export / share / print ---------- */
+function canvasBlob(type, q){ return new Promise(res=>cv.toBlob(res, type, q)); }
+function downloadBlob(blob, name){
+  const a=document.createElement('a'); const url=URL.createObjectURL(blob);
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+$('btnPng').addEventListener('click', async ()=>{ const b=await canvasBlob('image/png'); downloadBlob(b,'年賀状_2027.png'); $('designMsg').textContent='PNG画像を保存しました。'; });
+$('btnJpg').addEventListener('click', async ()=>{ const b=await canvasBlob('image/jpeg',0.92); downloadBlob(b,'年賀状_2027.jpg'); $('designMsg').textContent='JPEG画像を保存しました。'; });
+
+$('btnLine').addEventListener('click', async ()=>{
+  $('designMsg').textContent='';
+  let blob;
+  try{ blob = await canvasBlob('image/jpeg', 0.92); }catch(e){ $('designMsg').textContent='画像を作れませんでした。'; return; }
+  const file = new File([blob], '年賀状_2027.jpg', {type:'image/jpeg'});
+  let canFiles=false;
+  try{ canFiles = !!(navigator.share && navigator.canShare && navigator.canShare({files:[file]})); }catch(e){ canFiles=false; }
+  if(canFiles){
+    try{ await navigator.share({files:[file], title:'2027年 年賀状', text:'あけまして おめでとうございます'}); $('designMsg').textContent='共有メニューを開きました。LINEを選んで送ってください。'; return; }
+    catch(e){ if(e && e.name==='AbortError'){ $('designMsg').textContent='共有をやめました。'; return; } }
+  }
+  downloadBlob(blob, '年賀状_2027.jpg');
+  $('shareGuide').classList.remove('hidden');
+  $('designMsg').textContent='この画面では共有メニューが使えないため、画像を保存しました。';
+});
+
+function setPage(land){ $('pageStyle').textContent = '@page{size:'+(land?'148mm 100mm':'100mm 148mm')+';margin:0}'; }
+function doPrint(html, land){
+  setPage(land);
+  $('printRoot').innerHTML = html;
+  const imgs = [...$('printRoot').querySelectorAll('img')];
+  const go = ()=>setTimeout(()=>window.print(), 60);
+  if(!imgs.length) return go();
+  let n=imgs.length; imgs.forEach(im=>{ if(im.complete){ if(--n===0) go(); } else { im.onload=im.onerror=()=>{ if(--n===0) go(); }; } });
+}
+$('btnPrintBack').addEventListener('click', ()=>{
+  const land = D.orient==='landscape';
+  const url = cv.toDataURL('image/jpeg', 0.95);
+  doPrint('<div class="pg'+(land?' land':'')+'"><img src="'+url+'" alt=""></div>', land);
+});
+
+/* =====================================================================
+   住所・宛名
+   ===================================================================== */
+let book = load(LS.book, []); if(!Array.isArray(book)) book=[];
+let sender = Object.assign({zip:'',addr1:'',addr2:'',company:'',name:''}, load(LS.sender, {}));
+let editId = null;
+
+const toHalf = s => String(s||'').replace(/[０-９Ａ-Ｚａ-ｚ]/g, c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[‐－―ー−–]/g,'-');
+function normZip(z){ const d = toHalf(z).replace(/[^0-9]/g,''); return d.length===7 ? d.slice(0,3)+'-'+d.slice(3) : String(z||'').trim(); }
+
+const PREF = /(北海道|青森県|岩手県|宮城県|秋田県|山形県|福島県|茨城県|栃木県|群馬県|埼玉県|千葉県|東京都|神奈川県|新潟県|富山県|石川県|福井県|山梨県|長野県|岐阜県|静岡県|愛知県|三重県|滋賀県|京都府|大阪府|兵庫県|奈良県|和歌山県|鳥取県|島根県|岡山県|広島県|山口県|徳島県|香川県|愛媛県|高知県|福岡県|佐賀県|長崎県|熊本県|大分県|宮崎県|鹿児島県|沖縄県)/;
+const ADDR_HINT = /(市|区|町|村|郡|丁目|番地|番|号)/;
+const BLDG_HINT = /(ビル|マンション|ハイツ|コーポ|アパート|荘|号室|階|F$|棟|館|レジデンス|タワー|メゾン|シャトー|ハウス|寮|気付|方)/;
+const CORP_HINT = /(株式会社|有限会社|合同会社|合資会社|㈱|\(株\)|（株）|㈲|法人|事務所|会社|商店|工業|産業|銀行|信用金庫|医院|クリニック|病院|学校|大学|学園|協会|組合|センター|支店|営業所|工場|店)/;
+const TITLE_HINT = /(代表|社長|会長|取締役|専務|常務|部長|課長|係長|主任|所長|支店長|店長|院長|理事|幹事|マネージャー|マネジャー|税理士|弁護士|司法書士|行政書士|教授|先生)/;
+
+function parseAddressText(text){
+  const r = {zip:'', addr1:'', addr2:'', name:'', honor:'', company:''};
+  let t = String(text||'').replace(/\r/g,'');
+  // 行末の「欄」「横」などは「様」の読み間違いとして扱う
+  t = t.split('\n').map(l=>l.replace(/(\S)\s*[欄漾樣様]\s*$/, '$1 様')).join('\n');
+  // postal
+  const zt = toHalf(t);
+  const zm = zt.match(/〒?\s*(\d{3})\s*-?\s*(\d{4})(?!\d)/);
+  if(zm){ r.zip = zm[1]+'-'+zm[2]; }
+  const lines = t.split('\n').map(s=>s.replace(/[ 　]+/g,' ').trim()).filter(Boolean)
+    .map(s=>s.replace(/〒?\s*[0-9０-９]{3}\s*[-‐－―ー−]?\s*[0-9０-９]{4}/,'').trim())
+    .filter(Boolean)
+    .filter(s=>!/^(TEL|Tel|tel|電話|FAX|Fax|fax|携帯|Mail|E-mail|mail|http)/.test(s) && !/@/.test(s));
+  const rest=[];
+  const addrLines=[];
+  lines.forEach(line=>{
+    // honorific at end
+    const only = line.match(/^(様|御中|先生|殿)$/);
+    if(only){ if(!r.honor) r.honor = only[1]==='殿' ? '様' : only[1]; return; }
+    const hm = line.match(/(.+?)\s*(様|御中|先生|殿)$/);
+    const core = hm ? hm[1].trim() : line;
+    if(hm && !r.honor) r.honor = hm[2]==='殿' ? '様' : hm[2];
+    const isAddr = PREF.test(core) || (ADDR_HINT.test(core) && /[0-9０-９]/.test(core) && !CORP_HINT.test(core));
+    if(isAddr && !hm){ addrLines.push(core); return; }
+    if(!hm && addrLines.length && BLDG_HINT.test(core) && !CORP_HINT.test(core)){ addrLines.push(core); return; }
+    if(CORP_HINT.test(core) && !(hm && !CORP_HINT.test(core.split(' ')[0]))){
+      // company line, possibly "会社名 役職 氏名 様"
+      const parts = core.split(' ');
+      if(hm && parts.length>=2 && !CORP_HINT.test(parts[parts.length-1])){
+        // last token(s) may be name
+        const comp=[]; let i=0;
+        while(i<parts.length-1 && (CORP_HINT.test(parts[i]) || TITLE_HINT.test(parts[i]) || i===0)){ comp.push(parts[i]); i++; }
+        // if remaining has 2 tokens (surname given), join
+        const nm = parts.slice(i).join(' ');
+        r.company = (r.company? r.company+' ':'') + comp.join(' ');
+        if(nm && !r.name) r.name = nm;
+      }else{
+        r.company = (r.company ? r.company+' ' : '') + core;
+      }
+      return;
+    }
+    if(TITLE_HINT.test(core) && !hm && core.length<=12){ r.company = (r.company? r.company+' ':'') + core; return; }
+    rest.push({core, honor: !!hm});
+  });
+  if(addrLines.length){ r.addr1 = addrLines[0]; r.addr2 = addrLines.slice(1).join(' '); }
+  const named = rest.find(x=>x.honor);
+  if(named && !r.name) r.name = named.core;
+  else if(!r.name && rest.length){ r.name = rest[rest.length-1].core; }
+  if(r.name){
+    const ps = r.name.split(' ');
+    while(ps.length>=2 && TITLE_HINT.test(ps[0]) && ps[0].length<=8){ r.company = (r.company? r.company+' ':'') + ps.shift(); }
+    r.name = ps.join(' ');
+  }
+  if(!r.honor) r.honor = (r.company && !r.name) ? '御中' : '様';
+  return r;
+}
+window.__parseAddressText = parseAddressText; // for checking
+
+function fillForm(r){
+  if(r.zip) $('inZip').value = r.zip;
+  if(r.addr1) $('inAddr1').value = r.addr1;
+  if(r.addr2) $('inAddr2').value = r.addr2;
+  if(r.company) $('inCompany').value = r.company;
+  if(r.name) $('inName').value = r.name;
+  if(r.honor!=null && r.honor!=='') $('inHonor').value = r.honor;
+}
+$('btnParse').addEventListener('click', ()=>{
+  const t = $('txOcr').value;
+  if(!t.trim()){ $('ocrMsg').textContent='読み取った文字がありません。文字を貼り付けるか、自動読み取りを押してください。'; return; }
+  const r = parseAddressText(t); fillForm(r);
+  $('ocrMsg').textContent='振り分けました。右の入力欄（スマホでは下の入力欄）を確かめて、必要なら直してください。';
+});
+
+/* address photo */
+let addrImgURL=null, addrRot=0, addrImgEl=null;
+function renderAddrPhoto(){
+  if(!addrImgEl) return;
+  const z = +$('rgAddrZoom').value/100;
+  addrImgEl.style.transform = 'rotate('+addrRot+'deg) scale('+z+')';
+  $('oAddrZoom').textContent = Math.round(z*100)+'%';
+}
+$('fileAddr').addEventListener('change', e=>{
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  if(addrImgURL) URL.revokeObjectURL(addrImgURL);
+  addrImgURL = URL.createObjectURL(f); addrRot=0; $('rgAddrZoom').value=100;
+  const pane = $('addrPane'); pane.innerHTML='';
+  addrImgEl = new Image(); addrImgEl.alt='住所の写真'; addrImgEl.src = addrImgURL;
+  addrImgEl.onload = renderAddrPhoto;
+  addrImgEl.onerror = ()=>{ pane.innerHTML='<div class="ph">この写真は表示できませんでした。<br>JPEGかPNGの写真でお試しください。</div>'; addrImgEl=null; };
+  pane.appendChild(addrImgEl);
+  $('ocrMsg').textContent='写真を読み込みました。自動読み取りを使うか、写真を見ながら入力してください。';
+  e.target.value='';
+});
+$('btnAddrRot').addEventListener('click', ()=>{ addrRot=(addrRot+90)%360; renderAddrPhoto(); });
+$('rgAddrZoom').addEventListener('input', renderAddrPhoto);
+
+/* OCR (lazy) */
+function loadScript(src){
+  return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('load')); document.head.appendChild(s); });
+}
+function addrImageForOcr(){
+  return new Promise((resolve)=>{
+    if(!addrImgEl) return resolve(null);
+    const im = addrImgEl; const rot = addrRot;
+    const w = im.naturalWidth, h = im.naturalHeight;
+    const scale = Math.min(1, 2400/Math.max(w,h));
+    const sw = Math.round(w*scale), sh = Math.round(h*scale);
+    const c = document.createElement('canvas');
+    const swap = rot%180!==0; c.width = swap?sh:sw; c.height = swap?sw:sh;
+    const g = c.getContext('2d');
+    g.translate(c.width/2, c.height/2); g.rotate(rot*Math.PI/180); g.drawImage(im, -sw/2, -sh/2, sw, sh);
+    // grayscale + contrast for better OCR
+    try{
+      const d = g.getImageData(0,0,c.width,c.height); const p=d.data;
+      for(let i=0;i<p.length;i+=4){ let v = 0.299*p[i]+0.587*p[i+1]+0.114*p[i+2]; v = (v-128)*1.25+128; v=Math.max(0,Math.min(255,v)); p[i]=p[i+1]=p[i+2]=v; }
+      g.putImageData(d,0,0);
+    }catch(e){}
+    resolve(c);
+  });
+}
+let ocrBusy=false;
+$('btnOcr').addEventListener('click', async ()=>{
+  if(ocrBusy) return;
+  if(!addrImgEl){ $('ocrMsg').textContent='先に「住所の写真を選ぶ・撮影する」で写真を読み込んでください。'; return; }
+  ocrBusy=true; $('btnOcr').disabled=true;
+  const prog=$('ocrProg'), bar=prog.firstElementChild; prog.classList.remove('hidden'); bar.style.width='5%';
+  try{
+    if(!window.Tesseract){
+      $('ocrMsg').textContent='文字認識のプログラムを読み込んでいます…（初回は少し時間がかかります）';
+      await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    }
+    bar.style.width='15%';
+    const worker = await Tesseract.createWorker('jpn', 1, { logger: m=>{
+      if(m.status==='recognizing text'){ bar.style.width = Math.round(20+m.progress*78)+'%'; $('ocrMsg').textContent='文字を読み取っています… '+Math.round(m.progress*100)+'%'; }
+      else if(m.progress!=null){ bar.style.width = Math.round(15+m.progress*5)+'%'; }
+    }});
+    const img = await addrImageForOcr();
+    const ret = await worker.recognize(img);
+    await worker.terminate();
+    let text = (ret && ret.data && ret.data.text || '').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();
+      // 日本語どうしの間に入った空白を取り除く（英数字の前後の空白は残す）
+      text = text.split('\n').map(l=>{ let prev; do { prev=l; l=l.replace(/([^\x00-\x7F]) ([^\x00-\x7F])/g,'$1$2'); } while(l!==prev); return l; }).join('\n');
+    bar.style.width='100%';
+    if(!text){ $('ocrMsg').textContent='文字を読み取れませんでした。写真を見ながら、入力欄に直接入力してください。'; }
+    else{
+      $('txOcr').value = text;
+      fillForm(parseAddressText(text));
+      $('ocrMsg').textContent='読み取りました。結果を確かめて、まちがいは直してください。';
+    }
+  }catch(e){
+    $('ocrMsg').textContent='自動読み取りを使えませんでした（インターネットにつながっていない場合など）。写真はここに表示されていますので、見ながら入力欄に入力してください。';
+  }finally{
+    ocrBusy=false; $('btnOcr').disabled=false;
+    setTimeout(()=>prog.classList.add('hidden'), 1200);
+  }
+});
+
+/* address book */
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function readForm(){
+  return { zip:normZip($('inZip').value), addr1:$('inAddr1').value.trim(), addr2:$('inAddr2').value.trim(), company:$('inCompany').value.trim(), name:$('inName').value.trim(), honor:$('inHonor').value };
+}
+function clearForm(){ ['inZip','inAddr1','inAddr2','inCompany','inName'].forEach(id=>$(id).value=''); $('inHonor').value='様'; editId=null; $('btnSaveAddr').textContent='住所録に保存'; }
+$('btnClearAddr').addEventListener('click', ()=>{ clearForm(); $('addrMsg').textContent=''; });
+$('btnSaveAddr').addEventListener('click', ()=>{
+  const f = readForm();
+  if(!f.name && !f.company){ $('addrMsg').textContent='氏名か会社名を入力してください。'; return; }
+  if(editId){
+    const i = book.findIndex(b=>b.id===editId);
+    if(i>=0) book[i] = Object.assign({}, book[i], f);
+    $('addrMsg').textContent='修正を保存しました。';
+  }else{
+    book.push(Object.assign({id:uid(), sel:true, sample:false}, f));
+    $('addrMsg').textContent='住所録に保存しました。';
+  }
+  save(LS.book, book); clearForm(); renderBook();
+});
+$('btnSampleAddr').addEventListener('click', ()=>{
+  const samples = [
+    {zip:'100-0001', addr1:'東京都千代田区千代田1-1', addr2:'', company:'', name:'山田 太郎', honor:'様'},
+    {zip:'810-0001', addr1:'福岡県福岡市中央区天神2-3-4', addr2:'サンプルビル5階', company:'株式会社サンプル商事 代表取締役', name:'佐藤 花子', honor:'様'}
+  ];
+  let n=0;
+  samples.forEach(s=>{ if(!book.some(b=>b.sample && b.name===s.name)){ book.push(Object.assign({id:uid(), sel:true, sample:true}, s)); n++; } });
+  save(LS.book, book); renderBook();
+  $('bookMsg').textContent = n ? 'サンプルを'+n+'件追加しました（あとで削除できます）。' : 'サンプルはすでに入っています。';
+});
+
+let searchQ='';
+function renderBook(){
+  const box=$('book'); box.innerHTML='';
+  const q = searchQ.trim();
+  const list = book.filter(b=>!q || [b.name,b.company,b.addr1,b.addr2,b.zip].join(' ').includes(q));
+  $('bookCount').textContent = book.length+'件（印刷 '+book.filter(b=>b.sel).length+'件）';
+  if(!list.length){ box.innerHTML='<div class="empty">'+(book.length?'見つかりませんでした。':'住所録はまだ空です。「サンプルを追加」で試しに表示できます。')+'</div>'; renderRecipSelect(); return; }
+  list.forEach(b=>{
+    const d=document.createElement('div'); d.className='bk'+(b.sel?' sel':'');
+    d.innerHTML = '<input type="checkbox" aria-label="印刷する" '+(b.sel?'checked':'')+'>'
+      + '<div><div class="nm">'+esc(b.name||b.company)+' '+esc(b.name?(b.honor||''):'')+(b.sample?'<span class="badge">サンプル</span>':'')+'</div>'
+      + '<div class="ad">'+esc(b.zip?'〒'+b.zip+' ':'')+esc(b.addr1)+' '+esc(b.addr2)+(b.company&&b.name?'<br>'+esc(b.company):'')+'</div></div>'
+      + '<div class="row"><button class="btn sm" data-act="edit">編集</button><button class="btn sm danger" data-act="del">削除</button></div>';
+    d.querySelector('input').addEventListener('change', e=>{ b.sel=e.target.checked; save(LS.book, book); renderBook(); });
+    d.querySelector('[data-act=edit]').addEventListener('click', ()=>{
+      editId=b.id; $('inZip').value=b.zip||''; $('inAddr1').value=b.addr1||''; $('inAddr2').value=b.addr2||''; $('inCompany').value=b.company||''; $('inName').value=b.name||''; $('inHonor').value=(b.honor==null?'様':b.honor);
+      $('btnSaveAddr').textContent='修正を保存'; $('addrMsg').textContent='編集中です。直したら「修正を保存」を押してください。';
+      $('inName').scrollIntoView({behavior:'smooth', block:'center'});
+    });
+    d.querySelector('[data-act=del]').addEventListener('click', ()=>{
+      if(!confirm((b.name||b.company)+' を住所録から削除しますか？')) return;
+      book = book.filter(x=>x.id!==b.id); if(editId===b.id) clearForm(); save(LS.book, book); renderBook();
+    });
+    box.appendChild(d);
+  });
+  renderRecipSelect();
+}
+$('inSearch').addEventListener('input', e=>{ searchQ=e.target.value; renderBook(); });
+$('btnAll').addEventListener('click', ()=>{ book.forEach(b=>b.sel=true); save(LS.book, book); renderBook(); });
+$('btnNone').addEventListener('click', ()=>{ book.forEach(b=>b.sel=false); save(LS.book, book); renderBook(); });
+
+/* CSV */
+const CSV_HEAD = ['郵便番号','住所1','住所2','会社名・役職','氏名','敬称','サンプル'];
+function csvCell(v){ v=String(v==null?'':v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+$('btnCsvEx').addEventListener('click', ()=>{
+  const rows = [CSV_HEAD].concat(book.map(b=>[b.zip,b.addr1,b.addr2,b.company,b.name,b.honor,b.sample?'サンプル':'']));
+  const csv = '\uFEFF' + rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+  downloadBlob(new Blob([csv], {type:'text/csv;charset=utf-8'}), '年賀状_住所録.csv');
+  $('bookMsg').textContent='CSVを書き出しました（'+book.length+'件）。';
+});
+function parseCSV(text){
+  const rows=[]; let row=[], cur='', q=false;
+  text = text.replace(/^\uFEFF/,'');
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(cur); cur=''; }
+    else if(c==='\n' || c==='\r'){ if(c==='\r' && text[i+1]==='\n') i++; row.push(cur); rows.push(row); row=[]; cur=''; }
+    else cur+=c;
+  }
+  if(cur!=='' || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x.trim()!==''));
+}
+$('fileCsv').addEventListener('change', async e=>{
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  try{
+    let text = await f.text();
+    if(/\uFFFD/.test(text)){ text = new TextDecoder('shift_jis').decode(await f.arrayBuffer()); }
+    const rows = parseCSV(text); if(!rows.length) throw new Error('empty');
+    const head = rows[0].map(h=>h.trim());
+    const hasHead = head.some(h=>/氏名|名前|郵便番号|住所/.test(h));
+    const idx = (names, def)=>{ for(const n of names){ const i=head.findIndex(h=>h===n); if(i>=0) return i; } for(const n of names){ const i=head.findIndex(h=>h.includes(n)); if(i>=0) return i; } return def; };
+    const col = hasHead ? { zip:idx(['郵便番号'],0), a1:idx(['住所1','住所'],1), a2:idx(['住所2','建物'],2), co:idx(['会社'],3), nm:idx(['氏名','名前'],4), ho:idx(['敬称'],5) }
+                        : { zip:0, a1:1, a2:2, co:3, nm:4, ho:5 };
+    let n=0;
+    rows.slice(hasHead?1:0).forEach(r=>{
+      const g=i=>String(r[i]==null?'':r[i]).trim();
+      const b={ zip:normZip(g(col.zip)), addr1:g(col.a1), addr2:g(col.a2), company:g(col.co), name:g(col.nm), honor:g(col.ho) };
+      if(!b.name && !b.company) return;
+      if(!['様','御中','先生',''].includes(b.honor)) b.honor='様';
+      if(book.some(x=>x.name===b.name && x.addr1===b.addr1 && x.zip===b.zip)) return;
+      book.push(Object.assign({id:uid(), sel:true, sample:false}, b)); n++;
+    });
+    save(LS.book, book); renderBook();
+    $('bookMsg').textContent='CSVから'+n+'件を読み込みました。';
+  }catch(err){ $('bookMsg').textContent='CSVを読み込めませんでした。書き出したCSVと同じ形式かお確かめください。'; }
+  e.target.value='';
+});
+
+/* sender */
+function fillSender(){ $('sZip').value=sender.zip; $('sAddr1').value=sender.addr1; $('sAddr2').value=sender.addr2; $('sCompany').value=sender.company; $('sName').value=sender.name; }
+fillSender();
+$('btnSaveSender').addEventListener('click', ()=>{
+  sender = { zip:normZip($('sZip').value), addr1:$('sAddr1').value.trim(), addr2:$('sAddr2').value.trim(), company:$('sCompany').value.trim(), name:$('sName').value.trim() };
+  $('sZip').value = sender.zip;
+  $('senderMsg').textContent = save(LS.sender, sender) ? '差出人を保存しました。' : '保存できませんでした。';
+  draw();
+});
+$('btnGoSender').addEventListener('click', ()=>{ showTab('addr'); $('sName').scrollIntoView({behavior:'smooth', block:'center'}); });
+
+/* =====================================================================
+   宛名面・印刷
+   ===================================================================== */
+const KANJI = '〇一二三四五六七八九';
+function vnum(s, mode){
+  s = esc(s);
+  if(mode==='kanji') return s.replace(/[0-9０-９]/g, c=>KANJI['０１２３４５６７８９'.includes(c) ? '０１２３４５６７８９'.indexOf(c) : +c]).replace(/[-‐－―ー−]/g,'<span class="hb">-</span>');
+  if(mode==='tcy') return s.replace(/[0-9０-９]+/g, m=>'<span class="tcy">'+m+'</span>').replace(/[-‐－―ー−]/g,'<span class="hb">-</span>');
+  return s.replace(/[0-9０-９]/g, m=>'<span class="dg">'+m+'</span>').replace(/[-‐－―ー−]/g,'<span class="hb">-</span>');
+}
+function zipBoxes(zip){
+  const d = toHalf(zip).replace(/[^0-9]/g,'').slice(0,7).padEnd(7,' ');
+  let h='';
+  for(let i=0;i<7;i++){ h += '<i>'+(d[i]===' '?'':d[i])+'</i>'; if(i===2) h+='<b></b>'; }
+  return h;
+}
+function postcardHTML(b){
+  const mode = $('selNum').value;
+  b = b || {};
+  const addr = [];
+  if(b.addr1) addr.push('<div>'+vnum(b.addr1, mode)+'</div>');
+  if(b.addr2) addr.push('<div>'+vnum(b.addr2, mode)+'</div>');
+  const nm = b.name || '';
+  const hon = nm ? (b.honor==null?'様':b.honor) : (b.honor||'');
+  let nameBlock = '';
+  if(b.company) b.company.split(/[\s　]+/).filter(Boolean).forEach(c=>{ nameBlock += '<div class="co">'+vnum(c, mode)+'</div>'; });
+  if(nm) nameBlock += '<div class="nm"><span>'+esc(nm).replace(/ /g,'　')+'</span>'+(hon?'<span class="hon">'+esc(hon)+'</span>':'')+'</div>';
+  else if(b.company && hon) nameBlock = '<div class="co">'+vnum(b.company, mode)+'</div>';
+  const snd=[];
+  if(sender.addr1) snd.push('<div>'+vnum(sender.addr1, mode)+'</div>');
+  if(sender.addr2) snd.push('<div>'+vnum(sender.addr2, mode)+'</div>');
+  if(sender.company) snd.push('<div>'+esc(sender.company)+'</div>');
+  if(sender.name) snd.push('<div class="sn">'+esc(sender.name).replace(/ /g,'　')+'</div>');
+  const sz = toHalf(sender.zip).replace(/[^0-9]/g,'');
+  return '<div class="pc">'
+    + '<div class="mark">郵便はがき</div>'
+    + '<div class="zip">'+zipBoxes(b.zip)+'</div>'
+    + '<div class="v raddr">'+addr.join('')+'</div>'
+    + '<div class="v rname">'+nameBlock+'</div>'
+    + '<div class="v snd">'+snd.join('')+'</div>'
+    + (sz.length===7 ? '<div class="snd zip2">〒'+sz.slice(0,3)+'-'+sz.slice(3)+'</div>' : '')
+    + '</div>';
+}
+let recipIdx = 0;
+function renderRecipSelect(){
+  const s=$('selRecip'); if(!s) return;
+  const cur = book[recipIdx] ? book[recipIdx].id : null;
+  s.innerHTML = book.length ? book.map((b,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(b.name||b.company)+(b.sample?'（サンプル）':'')+'</option>').join('') : '<option value="">住所録に宛先がありません</option>';
+  if(recipIdx>=book.length) recipIdx = Math.max(0, book.length-1);
+  s.value = String(recipIdx);
+  if($('panel-front').classList.contains('on')) renderFront();
+}
+function fitPostcard(){
+  const holder = $('pcScale'); const pc = holder.querySelector('.pc'); if(!pc) return;
+  const wrap = holder.parentElement; const avail = wrap.clientWidth - 16;
+  pc.style.transform=''; pc.style.transformOrigin='top left';
+  const w = pc.offsetWidth, h = pc.offsetHeight;
+  const k = Math.min(1, avail / w);
+  pc.style.transform = 'scale('+k+')';
+  holder.style.width = (w*k)+'px'; holder.style.height = (h*k)+'px';
+}
+function renderFront(){
+  const b = book[recipIdx];
+  $('pcHolder').innerHTML = postcardHTML(b);
+  if(!b){
+    $('pcHolder').querySelector('.rname').innerHTML = '<div class="co">「住所・宛名」で宛先を登録してください</div>';
+  }
+  $('selRecip').value = String(recipIdx);
+  const selN = book.filter(x=>x.sel).length;
+  $('recipInfo').textContent = book.length ? (recipIdx+1)+' / '+book.length+'件目　（まとめて印刷のチェック：'+selN+'件）' : '';
+  fitPostcard();
+}
+window.addEventListener('resize', fitPostcard);
+$('selRecip').addEventListener('change', e=>{ recipIdx = +e.target.value||0; renderFront(); });
+$('btnPrev').addEventListener('click', ()=>{ if(!book.length) return; recipIdx=(recipIdx-1+book.length)%book.length; renderFront(); });
+$('btnNext').addEventListener('click', ()=>{ if(!book.length) return; recipIdx=(recipIdx+1)%book.length; renderFront(); });
+$('selNum').addEventListener('change', renderFront);
+$('btnPrintOne').addEventListener('click', ()=>{
+  const b = book[recipIdx]; if(!b){ $('frontMsg').textContent='印刷する宛先がありません。'; return; }
+  doPrint('<div class="pg">'+postcardHTML(b)+'</div>', false);
+});
+$('btnPrintAll').addEventListener('click', ()=>{
+  const list = book.filter(x=>x.sel);
+  if(!list.length){ $('frontMsg').textContent='チェックした宛先がありません。「住所・宛名」の住所録でチェックを付けてください。'; return; }
+  $('frontMsg').textContent = list.length+'件を印刷します。';
+  doPrint(list.map(b=>'<div class="pg">'+postcardHTML(b)+'</div>').join(''), false);
+});
+
+/* init */
+renderBook();
+draw();
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>draw());
+})();
+</script>
+</body>
+</html>
