@@ -128,17 +128,31 @@ canvas#cv.land{max-height:60vh}
 .hb{font-feature-settings:"vert" 1}
 
 /* print */
-#printRoot{display:none}
+#printArea{position:absolute;left:-20000px;top:0;width:148mm;background:#fff;pointer-events:none}
 @page{size:100mm 148mm;margin:0}
 @media print{
-  html,body{background:#fff!important;margin:0!important;padding:0!important}
-  body>*:not(#printRoot){display:none!important}
-  #printRoot{display:block!important}
-  .pg{width:100mm;height:148mm;overflow:hidden;position:relative;page-break-after:always;break-after:page}
-  .pg.land{width:148mm;height:100mm}
-  .pg img{display:block;width:100%;height:100%}
-  .pg .pc{box-shadow:none}
+  *,*::before,*::after,html,body,#printArea,.print-page,.print-page img,.print-page .pc,.print-page .pc *{
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  html,body{margin:0!important;padding:0!important;background:#fff!important;width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;position:static!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+  .print-page{width:100mm;height:148mm;overflow:hidden;position:relative;margin:0;padding:0;page-break-after:always;break-after:page;background:#fff}
+  .print-page.land{width:148mm;height:100mm}
+  .print-page:last-child{page-break-after:auto;break-after:auto}
+  .print-page img{display:block;width:100%;height:100%;object-fit:contain}
+  .print-page .pc{box-shadow:none;transform:none!important}
 }
+
+/* postcard print buttons */
+.print-actions{margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.btn.printbig{width:100%;min-height:66px;font-size:21px;border-radius:16px;letter-spacing:.03em;color:#fff}
+.btn.printbig.go{background:linear-gradient(135deg,#E2553C,#B8341F);border-color:#B8341F;box-shadow:0 5px 14px rgba(184,52,31,.35)}
+.btn.printbig.pdf{background:linear-gradient(135deg,#2F6DB5,#1F3A5F);border-color:#1F3A5F;box-shadow:0 5px 14px rgba(31,58,95,.32)}
+.print-help{background:#FFF6D8;border:1.5px solid #E8C877;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.55;color:#5A4308}
+.pdf-out{display:flex;flex-direction:column;gap:8px}
+.pdf-out:empty{display:none}
+.pdf-out .btn{background:#1E8E4E;border-color:#1E8E4E;color:#fff;min-height:56px;font-size:18px}
+@media (max-width:520px){.btn.printbig{font-size:19px;min-height:64px}}
 
 @media (max-width:900px){
   .grid2,.addr-grid{grid-template-columns:1fr}
@@ -147,8 +161,7 @@ canvas#cv.land{max-height:60vh}
 }
 @media (max-width:520px){
   .btn{padding-left:10px;padding-right:10px}
-  #btnPng,#btnJpg,#btnPrintBack{font-size:14px;padding-left:6px;padding-right:6px;white-space:nowrap}
-  #btnPrintBack{flex-basis:100%!important}
+  #btnPng,#btnJpg{font-size:15px}
   main{padding:10px}
   .hd h1{font-size:21px}
   .hd-seal{width:44px;height:44px;font-size:27px}
@@ -190,13 +203,18 @@ canvas#cv.land{max-height:60vh}
           <span class="note">写真は指やマウスで動かせます</span>
         </div>
         <div class="prev-box"><canvas id="cv" width="1181" height="1748"></canvas></div>
+        <div class="print-actions" id="designPrintActions">
+          <button class="btn printbig go" id="btnPrintBack">🖨️ はがき印刷（100×148mm）</button>
+          <button class="btn printbig pdf" id="btnPdfBack">📄 はがきPDFで印刷（100×148mm）</button>
+          <div class="pdf-out" id="pdfOutBack"></div>
+          <div class="print-help">💡 iPhoneで印刷するときは、印刷画面の『用紙サイズ』を『はがき』に変えてください（うまくいかないときは『はがきPDF』または『画像を保存』→写真アプリ／Canon PRINTから印刷できます）。</div>
+        </div>
       </div>
       <div class="card">
         <button class="btn line block" id="btnLine">💬 LINEで共有する</button>
         <div class="row" style="margin-top:10px">
           <button class="btn" id="btnPng" style="flex:1">画像を保存（PNG）</button>
           <button class="btn" id="btnJpg" style="flex:1">画像を保存（JPEG）</button>
-          <button class="btn ai" id="btnPrintBack" style="flex:1">裏面を印刷（はがき）</button>
         </div>
         <div class="share-guide hidden" id="shareGuide">
           <b>画像を保存しました。</b>LINEで送る手順：
@@ -359,6 +377,12 @@ canvas#cv.land{max-height:60vh}
     <div class="card">
       <h2><span class="ic">🎴</span>宛名面プレビュー（縦書き）</h2>
       <div class="pc-wrap"><div class="pc-scale" id="pcScale"><div id="pcHolder"></div></div></div>
+      <div class="print-actions" id="frontPrintActions">
+        <button class="btn printbig go" id="btnPrintOne">🖨️ はがき印刷（100×148mm）</button>
+        <button class="btn printbig pdf" id="btnPdfOne">📄 はがきPDFで印刷（100×148mm）</button>
+        <div class="pdf-out" id="pdfOutFront"></div>
+        <div class="print-help">💡 iPhoneで印刷するときは、印刷画面の『用紙サイズ』を『はがき』に変えてください（うまくいかないときは『はがきPDF』または『画像を保存』→写真アプリ／Canon PRINTから印刷できます）。</div>
+      </div>
     </div>
     <div>
       <div class="card">
@@ -375,8 +399,8 @@ canvas#cv.land{max-height:60vh}
       <div class="card">
         <h2><span class="ic">🖨️</span>印刷</h2>
         <div class="row">
-          <button class="btn pri" id="btnPrintOne" style="flex:1">この1枚を印刷</button>
           <button class="btn ai" id="btnPrintAll" style="flex:1">チェックした全員をまとめて印刷</button>
+          <button class="btn" id="btnPdfAll" style="flex:1">📄 全員分をはがきPDFにする</button>
         </div>
         <div class="msg" id="frontMsg"></div>
         <p class="note">印刷画面で、用紙サイズを「はがき」、余白を「なし」、倍率を「100%」にしてください。プリンターによって印刷位置が少しずれることがあります。最初は普通紙で試し刷りをおすすめします。</p>
@@ -387,7 +411,7 @@ canvas#cv.land{max-height:60vh}
 </section>
 </main>
 
-<div id="printRoot"></div>
+<div id="printArea" aria-hidden="true"></div>
 <style id="pageStyle"></style>
 
 <script>
@@ -923,18 +947,147 @@ $('btnLine').addEventListener('click', async ()=>{
 });
 
 function setPage(land){ $('pageStyle').textContent = '@page{size:'+(land?'148mm 100mm':'100mm 148mm')+';margin:0}'; }
-function doPrint(html, land){
-  setPage(land);
-  $('printRoot').innerHTML = html;
-  const imgs = [...$('printRoot').querySelectorAll('img')];
-  const go = ()=>setTimeout(()=>window.print(), 60);
-  if(!imgs.length) return go();
-  let n=imgs.length; imgs.forEach(im=>{ if(im.complete){ if(--n===0) go(); } else { im.onload=im.onerror=()=>{ if(--n===0) go(); }; } });
+const raf = ()=>new Promise(r=>requestAnimationFrame(()=>r()));
+const wait = ms=>new Promise(r=>setTimeout(r, ms));
+async function waitImages(root){
+  const imgs = [...root.querySelectorAll('img')];
+  await Promise.all(imgs.map(async im=>{
+    try{ if(im.decode){ await im.decode(); return; } }catch(e){}
+    if(!im.complete) await new Promise(r=>{ im.onload = im.onerror = ()=>r(); });
+  }));
 }
+/* iOS Safari: 画像の読み込み・描画が終わるまで待ってから印刷する。#printArea は印刷後も消さない（次の印刷で置き換える） */
+async function doPrint(html, land){
+  setPage(land);
+  const area = $('printArea');
+  area.innerHTML = html;
+  await waitImages(area);
+  try{ if(document.fonts && document.fonts.ready) await document.fonts.ready; }catch(e){}
+  await raf(); await raf();
+  await wait(300);
+  window.print();
+}
+
+/* ---------- はがきサイズ（100×148mm）PDF を自前で作る ---------- */
+const PT_W = 283.465, PT_H = 419.528; /* 100mm, 148mm */
+function dataURLBytes(u){ const b=atob(u.split(',')[1]); const a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+function jpegInfo(a){
+  let i=2, w=0, h=0, comps=3;
+  while(i < a.length-9){
+    if(a[i]!==0xFF){ i++; continue; }
+    const m=a[i+1];
+    if(m===0xD8 || m===0x01 || (m>=0xD0 && m<=0xD7)){ i+=2; continue; }
+    const len=(a[i+2]<<8)|a[i+3];
+    if((m>=0xC0 && m<=0xCF) && m!==0xC4 && m!==0xC8 && m!==0xCC){ h=(a[i+5]<<8)|a[i+6]; w=(a[i+7]<<8)|a[i+8]; comps=a[i+9]; break; }
+    i += 2+len;
+  }
+  return {w, h, comps};
+}
+/* pages: [{jpg:Uint8Array, land:bool}] */
+function buildPdf(pages){
+  const enc = new TextEncoder();
+  const parts=[]; let len=0; const off=[];
+  const add = x=>{ const u = typeof x==='string' ? enc.encode(x) : x; parts.push(u); len += u.length; };
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const objs = {};
+  const kids = [];
+  let next = 3;
+  pages.forEach(pg=>{
+    const pN=next++, cN=next++, iN=next++;
+    kids.push(pN+' 0 R');
+    const pw = pg.land ? PT_H : PT_W, ph = pg.land ? PT_W : PT_H;
+    const info = jpegInfo(pg.jpg);
+    const content = 'q\n'+pw.toFixed(3)+' 0 0 '+ph.toFixed(3)+' 0 0 cm\n/Im0 Do\nQ\n';
+    objs[cN] = [enc.encode('<< /Length '+content.length+' >>\nstream\n'+content+'endstream')];
+    objs[iN] = [enc.encode('<< /Type /XObject /Subtype /Image /Width '+info.w+' /Height '+info.h+' /ColorSpace /'+(info.comps===1?'DeviceGray':'DeviceRGB')+' /BitsPerComponent 8 /Filter /DCTDecode /Length '+pg.jpg.length+' >>\nstream\n'), pg.jpg, enc.encode('\nendstream')];
+    objs[pN] = [enc.encode('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw.toFixed(3)+' '+ph.toFixed(3)+'] /Resources << /ProcSet [/PDF /ImageC] /XObject << /Im0 '+iN+' 0 R >> >> /Contents '+cN+' 0 R >>')];
+  });
+  objs[1] = [enc.encode('<< /Type /Catalog /Pages 2 0 R >>')];
+  objs[2] = [enc.encode('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pages.length+' >>')];
+  const max = next-1;
+  for(let i=1;i<=max;i++){ off[i]=len; add(i+' 0 obj\n'); objs[i].forEach(add); add('\nendobj\n'); }
+  const xp = len;
+  let x = 'xref\n0 '+(max+1)+'\n0000000000 65535 f \n';
+  for(let i=1;i<=max;i++) x += String(off[i]).padStart(10,'0')+' 00000 n \n';
+  x += 'trailer\n<< /Size '+(max+1)+' /Root 1 0 R >>\nstartxref\n'+xp+'\n%%EOF\n';
+  add(x);
+  return new Blob(parts, {type:'application/pdf'});
+}
+function canvasJpeg(c, q){ return dataURLBytes(c.toDataURL('image/jpeg', q||0.95)); }
+
+/* 宛名面（HTML）を画像にする：SVG foreignObject を使う（外部ライブラリなし） */
+async function postcardJpeg(pcHTML){
+  const tmp = document.createElement('div'); tmp.innerHTML = pcHTML;
+  const pc = tmp.firstElementChild; pc.style.transform='none';
+  const css = [...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+  const w = 100/25.4*96, h = 148/25.4*96;
+  const xhtml = '<div xmlns="http://www.w3.org/1999/xhtml" style="width:'+w+'px;height:'+h+'px;margin:0;background:#fff"><style>'+css.split('&').join('&amp;').split('<').join('&lt;')+'</style>'+pc.outerHTML+'</div>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject x="0" y="0" width="100%" height="100%">'+xhtml+'</foreignObject></svg>';
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  await img.decode();
+  const c = document.createElement('canvas'); c.width=1181; c.height=1748;
+  const x = c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+  x.drawImage(img, 0, 0, c.width, c.height);
+  return canvasJpeg(c, 0.95);
+}
+
+let pdfURLs = {};
+async function offerPdf(blob, name, outId, msgEl){
+  const url = URL.createObjectURL(blob);
+  if(pdfURLs[outId]) setTimeout(((u)=>()=>URL.revokeObjectURL(u))(pdfURLs[outId]), 60000);
+  pdfURLs[outId] = url;
+  const out = $(outId); out.innerHTML='';
+  const file = new File([blob], name, {type:'application/pdf'});
+  let shared=false;
+  try{ shared = !!(navigator.canShare && navigator.canShare({files:[file]})); }catch(e){ shared=false; }
+  if(shared){
+    const b=document.createElement('button'); b.className='btn'; b.type='button';
+    b.textContent='📤 はがきPDFを共有・プリント（'+name+'）';
+    b.addEventListener('click', async ()=>{
+      try{ await navigator.share({files:[file], title:name}); }
+      catch(e){ if(!(e && e.name==='AbortError')){ window.open(url, '_blank'); } }
+    });
+    out.appendChild(b);
+  }
+  const a=document.createElement('a'); a.className='btn'; a.href=url; a.target='_blank'; a.rel='noopener';
+  a.textContent='📄 はがきPDFを開く（100×148mm）';
+  out.appendChild(a);
+  const n=document.createElement('div'); n.className='note';
+  n.textContent='PDFを開いたら、共有ボタン →「プリント」で印刷できます（Canon PRINTアプリでも開けます）。';
+  out.appendChild(n);
+  if(msgEl) msgEl.textContent = 'はがきサイズ（100×148mm）のPDFを作りました。';
+}
+$('btnPdfBack').addEventListener('click', async ()=>{
+  $('designMsg').textContent='';
+  try{
+    const land = D.orient==='landscape';
+    const blob = buildPdf([{jpg: dataURLBytes(cv.toDataURL('image/jpeg', 0.95)), land}]);
+    await offerPdf(blob, land?'年賀状_裏面_はがき_横.pdf':'年賀状_裏面_はがき.pdf', 'pdfOutBack', $('designMsg'));
+  }catch(e){ $('designMsg').textContent='PDFを作れませんでした。「画像を保存」をお使いください。'; }
+});
+async function frontPdf(list, name){
+  $('frontMsg').textContent='PDFを作っています…';
+  try{
+    const pages=[];
+    for(const b of list) pages.push({jpg: await postcardJpeg(postcardHTML(b)), land:false});
+    await offerPdf(buildPdf(pages), name, 'pdfOutFront', $('frontMsg'));
+  }catch(e){ $('frontMsg').textContent='PDFを作れませんでした。上の「はがき印刷」をお使いください。'; }
+}
+$('btnPdfOne').addEventListener('click', ()=>{
+  const b = book[recipIdx];
+  if(!b){ $('frontMsg').textContent='印刷する宛先がありません。'; return; }
+  frontPdf([b], '年賀状_宛名面_はがき.pdf');
+});
+$('btnPdfAll').addEventListener('click', ()=>{
+  const list = book.filter(x=>x.sel);
+  if(!list.length){ $('frontMsg').textContent='チェックした宛先がありません。「住所・宛名」の住所録でチェックを付けてください。'; return; }
+  frontPdf(list, '年賀状_宛名面_全員_はがき.pdf');
+});
 $('btnPrintBack').addEventListener('click', ()=>{
   const land = D.orient==='landscape';
   const url = cv.toDataURL('image/jpeg', 0.95);
-  doPrint('<div class="pg'+(land?' land':'')+'"><img src="'+url+'" alt=""></div>', land);
+  doPrint('<div class="print-page'+(land?' land':'')+'"><img src="'+url+'" alt=""></div>', land);
 });
 
 /* =====================================================================
@@ -1311,13 +1464,13 @@ $('btnNext').addEventListener('click', ()=>{ if(!book.length) return; recipIdx=(
 $('selNum').addEventListener('change', renderFront);
 $('btnPrintOne').addEventListener('click', ()=>{
   const b = book[recipIdx]; if(!b){ $('frontMsg').textContent='印刷する宛先がありません。'; return; }
-  doPrint('<div class="pg">'+postcardHTML(b)+'</div>', false);
+  doPrint('<div class="print-page">'+postcardHTML(b)+'</div>', false);
 });
 $('btnPrintAll').addEventListener('click', ()=>{
   const list = book.filter(x=>x.sel);
   if(!list.length){ $('frontMsg').textContent='チェックした宛先がありません。「住所・宛名」の住所録でチェックを付けてください。'; return; }
   $('frontMsg').textContent = list.length+'件を印刷します。';
-  doPrint(list.map(b=>'<div class="pg">'+postcardHTML(b)+'</div>').join(''), false);
+  doPrint(list.map(b=>'<div class="print-page">'+postcardHTML(b)+'</div>').join(''), false);
 });
 
 /* init */
